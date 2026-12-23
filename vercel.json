@@ -6,6 +6,7 @@
     "api/portfolio-app.mjs": { "includeFiles": "frontend/**" }
   },
   "rewrites": [
+    { "source": "/", "destination": "/api/portfolio-app" },
     { "source": "/:path*", "destination": "/api/portfolio-app" }
   ]
 }
