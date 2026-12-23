@@ -36,8 +36,9 @@ function visual(project) {
 
 function renderProjects() {
   const selected = filterProjects(projects, category);
-  $('#project-grid').innerHTML = selected.map((project, index) => `
-    <article class="project-card" data-project="${escape(project.id)}" style="--card-index:${index}">
+  const grid = $('#project-grid');
+  grid.innerHTML = selected.map(project => `
+    <article class="project-card" data-project="${escape(project.id)}">
       <button type="button" class="project-cover ${project.visual ? `area-visual ${project.visual === 'travel' ? 'travel-visual' : ''}` : ''}" data-open="${escape(project.id)}" aria-label="${escape(text('details'))}: ${escape(project.title[language])}">${visual(project)}</button>
       <div class="project-info">
         <div class="project-meta"><span class="project-category">${escape(project.categoryLabel[language])}</span>${project.award ? `<span class="award-pill">${escape(project.award)}</span>` : ''}</div>
@@ -47,6 +48,9 @@ function renderProjects() {
         <div class="project-links"><button type="button" data-open="${escape(project.id)}">${escape(text('details'))}</button><a href="${safeURL(project.source)}" target="_blank" rel="noopener noreferrer">GitHub</a></div>
       </div>
     </article>`).join('');
+  Array.from(grid.children).forEach((card, index) => {
+    card.style.setProperty('--card-index', index);
+  });
   $('#project-count').textContent = `${selected.length} ${text('projectCount')}`;
 }
 
