@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+
+const { chromium } = await import(pathToFileURL(process.argv[2]).href);
+const site = process.argv[3] || 'http://127.0.0.1:4173';
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const results = [];
+const errors = [];
+const broken = [];
+await mkdir('test-results', { recursive: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] });
+const page = await context.newPage();
+page.setDefaultTimeout(10000);
+page.on('pageerror', error => errors.push(error.message));
+page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+page.on('response', response => { if (response.status() >= 400) broken.push(`${response.status()} ${response.url()}`); });
+try {
+  await page.goto(new URL('/?lang=vi', site).href);
+  await page.locator('.project-card').last().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.locator('.project-card').count(), 5);
+  assert.equal(await page.getAttribute('html', 'lang'), 'vi');
+  assert.match(await page.locator('h1').innerText(), /Hoàng Quân/);
+  assert.equal(await page.locator('a[href^="mailto:"]').count(), 1);
+  await page.screenshot({ path: 'test-results/desktop-vi.png', fullPage: true });
+  console.log('Initial page and screenshot passed.');
+  await page.locator('[data-filter="data"]').click();
+  assert.equal(await page.locator('.project-card').count(), 2);
+  await page.locator('[data-lang="en"]').click();
+  assert.equal(await page.getAttribute('html', 'lang'), 'en');
+  assert.equal(await page.locator('.project-card').count(), 2);
+  assert.equal(await page.locator('[data-filter="data"]').getAttribute('aria-pressed'), 'true');
+  assert.match(await page.locator('#work-title').textContent(), /selection/);
+  await page.locator('[data-filter="all"]').click();
+  const layout = await page.locator('.project-card').evaluateAll(cards => cards.map(card => {
+    const cardBox = card.getBoundingClientRect();
+    const infoBox = card.querySelector('.project-info').getBoundingClientRect();
+    return { id: card.dataset.project, fits: infoBox.bottom <= cardBox.bottom + 1 };
+  }));
+  assert.ok(layout.every(item => item.fits), JSON.stringify(layout));
+  await page.locator('[data-project="area"] .project-links button').click();
+  assert.equal(await page.locator('dialog').evaluate(element => element.open), true);
+  assert.match(await page.locator('#dialog-title').textContent(), /Cellaxnet/);
+  assert.match(await page.locator('#dialog-content').innerText(), /XGBoost/);
+  await page.screenshot({ path: 'test-results/project-detail-en.png' });
+  await page.keyboard.press('Escape');
+  console.log('Filters, language switch, and project dialog passed.');
+  assert.equal(await page.locator('dialog').evaluate(element => element.open), false);
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset.open), 'area');
+  await page.reload();
+  await page.locator('.project-card').last().waitFor();
+  assert.equal(await page.getAttribute('html', 'lang'), 'en');
+  await page.locator('#copy-email').click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'nguyenphanhoangquan123@gmail.com');
+  assert.match(await page.locator('#copy-status').innerText(), /copied/);
+  await page.screenshot({ path: 'test-results/desktop-en.png', fullPage: true });
+  console.log('Language persistence and clipboard passed.');
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const language of ['vi', 'en']) {
+      await page.locator(`[data-lang="${language}"]`).click();
+      const bounds = await page.evaluate(() => ({ content: document.documentElement.scrollWidth, viewport: innerWidth }));
+      assert.ok(bounds.content <= bounds.viewport, `Horizontal overflow: ${JSON.stringify({ width, language, ...bounds })}`);
+      results.push({ width, language, horizontalOverflow: false });
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('[data-lang="vi"]').click();
+  await page.locator('.menu-button').click();
+  assert.equal(await page.locator('.menu-button').getAttribute('aria-expanded'), 'true');
+  await page.locator('#navigation a[href="#work"]').click();
+  assert.equal(await page.locator('.menu-button').getAttribute('aria-expanded'), 'false');
+  await page.locator('.menu-button').click();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.menu-button').getAttribute('aria-expanded'), 'false');
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.screenshot({ path: 'test-results/mobile-vi.png', fullPage: true });
+  await page.locator('[data-project="battery"] .project-cover').click();
+  assert.equal(await page.locator('dialog').evaluate(element => element.open), true);
+  const dialogBounds = await page.locator('dialog').boundingBox();
+  assert.ok(dialogBounds.width <= 390);
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
+  const imageFailures = await page.locator('img').evaluateAll(images => images.filter(image => image.complete && image.naturalWidth === 0).map(image => image.src));
+  assert.deepEqual(imageFailures, []);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(broken, []);
+  const report = { passed: true, viewports: results, assertions: ['locale switching and persistence', 'category filtering across locales', 'project dialog and Escape/focus restore', 'mobile navigation and Escape', 'email clipboard', 'reduced motion', 'no broken assets or browser errors'], errors, broken };
+  await writeFile('test-results/browser-report.json', JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(report, null, 2));
+} finally { await browser.close(); }

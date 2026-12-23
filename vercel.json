@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "frontend/public",
+  "functions": {
+    "api/portfolio-app.mjs": { "includeFiles": "frontend/**" }
+  },
+  "rewrites": [
+    { "source": "/:path*", "destination": "/api/portfolio-app" }
+  ]
+}

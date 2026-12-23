@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.openai/
+.vercel/
+.tmp/
+test-results/
+*.log
+.env
+.env.*
+!.env.example
