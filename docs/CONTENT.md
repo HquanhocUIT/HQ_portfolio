@@ -27,6 +27,6 @@ Large coauthored merge/squash commits were not used to attribute entire workstre
 
 ## Images and fonts
 
-Screenshots are copied from the user's Battery Shop, Gánh Mưu Sinh and Superstore BI folders. AREA-303 and Travel Risk cards use original code-native visual summaries, not screenshots. Fonts are copied from the existing local @fontsource installation; their licenses are included in frontend/public/assets.
+Screenshots come from the user's Battery Shop, Gánh Mưu Sinh and Superstore BI folders and the [public Cellaxnet demo](https://area-303.vercel.app/). The Travel Risk card uses an illustrated summary. Fonts are copied from the existing local @fontsource installation; their licenses are included in frontend/public/assets.
 
 Portrait, award photos, full certificate details and an updated CV remain to be supplied. These do not block browsing or contact; no dead upload/download controls are displayed.
