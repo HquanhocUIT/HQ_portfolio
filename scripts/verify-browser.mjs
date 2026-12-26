@@ -127,6 +127,14 @@ try {
   await lastMilestone.evaluate(item => item.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.waitForFunction(() => document.querySelector('.story-year').textContent === '2024');
   assert.equal(await lastMilestone.getAttribute('aria-current'), 'step');
+  assert.equal(await page.locator('#milestones').evaluate(element => element.nextElementSibling.id), 'about');
+  for (const [certificate, filename] of [['aisc26', 'cert-aisc26.png'], ['tiktok', 'cert-tiktok.jpg'], ['area303', 'cert-area303.jpg'], ['swin', 'cert-swin-2026.png']]) {
+    await page.locator(`.story-timeline [data-cert="${certificate}"]`).click();
+    const image = detail.locator('#dialog-content img');
+    assert.equal(await image.getAttribute('src'), `./assets/${filename}`);
+    await image.evaluate(element => element.decode());
+    await page.keyboard.press('Escape');
+  }
   assert.deepEqual(errors, []);
   assert.deepEqual(broken, []);
   const report = { passed: true, viewports: results, assertions: ['locale switching and persistence', 'door transitions, discipline rooms, and browser history', 'category filtering across locales', 'project dialog and Escape/focus restore', 'mobile navigation and Escape', 'email clipboard', 'reduced motion', 'no broken assets or browser errors'], errors, broken };

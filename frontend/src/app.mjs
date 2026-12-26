@@ -181,6 +181,7 @@ const certs = {
   area303: { image: 'cert-area303.jpg', titleKey: 'certAreaTitle', badgeKey: 'certAreaBadge', textKey: 'certAreaText' },
   aisc26: { image: 'cert-aisc26.png', titleKey: 'certAiscTitle', badgeKey: 'certAiscBadge', textKey: 'certAiscText' },
   tiktok: { image: 'cert-tiktok.jpg', titleKey: 'certTiktokTitle', badgeKey: 'certTiktokBadge', textKey: 'certTiktokText' },
+  swin: { image: 'cert-swin-2026.png', titleKey: 'certSwinTitle', badgeKey: 'certSwinTeam', textKey: 'certSwinText' },
 };
 
 function showCertificate(id) {
