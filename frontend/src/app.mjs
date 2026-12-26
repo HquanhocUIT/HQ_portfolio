@@ -163,8 +163,9 @@ $$('[data-room]').forEach(entry => entry.addEventListener('click', () => openRoo
 $('#close-room').addEventListener('click', () => room.close());
 room.addEventListener('close', () => {
   if (room.open) return;
+  const focused = document.activeElement;
+  if (focused === document.body || room.contains(focused)) activeEntry?.focus({ preventScroll: true });
   roomProjects.replaceChildren();
-  activeEntry?.focus({ preventScroll: true });
   const url = new URL(location.href);
   if (!url.searchParams.has('room')) return;
   if (history.state?.openedRoom) {
