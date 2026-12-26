@@ -25,10 +25,39 @@ try {
   assert.equal(await page.locator('a[href^="mailto:"]').count(), 1);
   await page.screenshot({ path: 'test-results/desktop-vi.png', fullPage: true });
   console.log('Initial page and screenshot passed.');
+  const eyepiece = page.locator('#constellation-dome');
+  const detail = page.locator('#project-dialog');
+  const scopes = {
+    web: ['battery', 'ganh', 'area', 'travel'],
+    data: ['superstore', 'area'],
+    ba: [],
+    ai: [],
+  };
+  for (const [scope, expectedProjects] of Object.entries(scopes)) {
+    const telescope = page.locator(`[data-filter="${scope}"]`);
+    await telescope.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await eyepiece.getAttribute('data-scope'), scope);
+    const bounds = await eyepiece.boundingBox();
+    assert.equal(bounds.width, page.viewportSize().width);
+    assert.equal(bounds.height, page.viewportSize().height);
+    assert.equal(await eyepiece.locator('.star-marker').count(), 4);
+    assert.deepEqual(await eyepiece.locator('[data-open]').evaluateAll(stars => stars.map(star => star.dataset.open)), expectedProjects);
+    if (scope === 'web') {
+      await eyepiece.locator('[data-open="area"]').click();
+      assert.equal(await detail.locator('#dialog-title').innerText(), 'Cellaxnet');
+      await page.keyboard.press('Escape');
+      assert.equal(await detail.isVisible(), false);
+      assert.equal(await eyepiece.isVisible(), true);
+    }
+    await page.keyboard.press('Escape');
+    assert.equal(await eyepiece.isVisible(), false);
+    assert.equal(await telescope.evaluate(element => element === document.activeElement), true);
+  }
   await page.locator('[data-filter="data"]').click();
   assert.equal(await page.locator('.project-card').count(), 2);
-  assert.equal(await page.locator('#constellation-dome').getAttribute('data-scope'), 'data');
   assert.equal(await page.locator('#scope-summary li').count(), 4);
+  await page.locator('#close-sky').click();
   await page.locator('[data-lang="en"]').click();
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
   assert.equal(await page.locator('.project-card').count(), 2);
@@ -42,13 +71,13 @@ try {
   }));
   assert.ok(layout.every(item => item.fits), JSON.stringify(layout));
   await page.locator('[data-project="area"] .project-links button').click();
-  assert.equal(await page.locator('dialog').evaluate(element => element.open), true);
+  assert.equal(await detail.evaluate(element => element.open), true);
   assert.match(await page.locator('#dialog-title').textContent(), /Cellaxnet/);
   assert.match(await page.locator('#dialog-content').innerText(), /XGBoost/);
   await page.screenshot({ path: 'test-results/project-detail-en.png' });
   await page.keyboard.press('Escape');
   console.log('Filters, language switch, and project dialog passed.');
-  assert.equal(await page.locator('dialog').evaluate(element => element.open), false);
+  assert.equal(await detail.evaluate(element => element.open), false);
   assert.equal(await page.evaluate(() => document.activeElement?.dataset.open), 'area');
   await page.reload();
   await page.locator('.project-card').last().waitFor();
@@ -79,8 +108,8 @@ try {
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/mobile-vi.png', fullPage: true });
   await page.locator('[data-project="battery"] .project-cover').click();
-  assert.equal(await page.locator('dialog').evaluate(element => element.open), true);
-  const dialogBounds = await page.locator('dialog').boundingBox();
+  assert.equal(await detail.evaluate(element => element.open), true);
+  const dialogBounds = await detail.boundingBox();
   assert.ok(dialogBounds.width <= 390);
   await page.keyboard.press('Escape');
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -89,7 +118,7 @@ try {
   assert.deepEqual(imageFailures, []);
   assert.deepEqual(errors, []);
   assert.deepEqual(broken, []);
-  const report = { passed: true, viewports: results, assertions: ['locale switching and persistence', 'category filtering across locales', 'project dialog and Escape/focus restore', 'mobile navigation and Escape', 'email clipboard', 'reduced motion', 'no broken assets or browser errors'], errors, broken };
+  const report = { passed: true, viewports: results, assertions: ['locale switching and persistence', 'isolated constellations in the fullscreen eyepiece', 'category filtering across locales', 'project dialog and Escape/focus restore', 'mobile navigation and Escape', 'email clipboard', 'reduced motion', 'no broken assets or browser errors'], errors, broken };
   await writeFile('test-results/browser-report.json', JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
 } finally { await browser.close(); }

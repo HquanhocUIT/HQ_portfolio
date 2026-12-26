@@ -58,41 +58,11 @@
 
     <section id="work" class="section container" aria-labelledby="work-title">
       <div class="section-heading"><div><p class="eyebrow" data-i18n="workEyebrow">QUA TỪNG LĂNG KÍNH</p><h2 id="work-title" data-i18n="workTitle">Chọn một kính viễn vọng để khám phá.</h2></div></div>
-      <svg width="0" height="0" class="telescope-defs" aria-hidden="true">
-        <defs>
-          <linearGradient id="scope-metal" x2="0" y2="1">
-            <stop stop-color="#ffedc5"/><stop offset=".48" stop-color="#d1a86d"/><stop offset="1" stop-color="#83603d"/>
-          </linearGradient>
-          <symbol id="scope-instrument" viewBox="0 0 200 184">
-            <ellipse cx="100" cy="168" rx="51" ry="5" fill="#050910" opacity=".55"/>
-            <path d="m100 101-36 62m36-62 36 62m-36-62v63M79 139h42" fill="none" stroke="#6d8293" stroke-width="5" stroke-linecap="round"/>
-            <path d="M62 164h5m31 1h5m31-1h5" stroke="#e1ba82" stroke-width="4" stroke-linecap="round"/>
-            <path d="M94 85h12v19H94z" fill="#33485b"/>
-            <circle cx="100" cy="99" r="9" fill="url(#scope-metal)"/>
-            <circle cx="100" cy="99" r="3" fill="#243448"/>
-            <g class="telescope-barrel">
-              <g transform="rotate(-33 100 90)">
-                <path d="M43 77 147 68v29L43 92z" fill="var(--scope-tube)"/>
-                <path d="m43 77 104-9v8L43 82z" fill="#fff" opacity=".19"/>
-                <rect x="69" y="73" width="6" height="21" rx="2" fill="url(#scope-metal)"/>
-                <rect x="115" y="69" width="7" height="28" rx="2" fill="url(#scope-metal)"/>
-                <rect x="137" y="64" width="22" height="37" rx="5" fill="url(#scope-metal)"/>
-                <ellipse cx="157" cy="82.5" rx="7" ry="16" fill="var(--scope-light)" stroke="#6d5239" stroke-width="2"/>
-                <path d="M156 73q3 4 2 8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
-                <rect x="29" y="79" width="15" height="12" rx="3" fill="url(#scope-metal)"/>
-                <rect x="23" y="76" width="9" height="18" rx="3" fill="#25354a" stroke="#9babc0" stroke-width="1"/>
-                <path d="M89 71v-9h18v-4" fill="none" stroke="#c69e67" stroke-width="3"/>
-                <rect x="83" y="51" width="34" height="9" rx="3" fill="var(--scope-tube)" stroke="#c69e67"/>
-              </g>
-            </g>
-          </symbol>
-        </defs>
-      </svg>
       <div class="telescope-stage" role="group" aria-label="Project disciplines" data-label="filtersLabel">
-        <button class="telescope-card" type="button" data-filter="web" aria-pressed="false" aria-controls="constellation-dome project-grid" data-tone="navy">
+        <button class="telescope-card" type="button" data-filter="web" aria-pressed="false" aria-haspopup="dialog" aria-controls="constellation-dome project-grid" data-tone="navy">
           <span class="telescope-portal" aria-hidden="true">
             <span class="telescope-window">
-              <svg class="telescope-svg" viewBox="0 0 200 184" focusable="false"><use href="#scope-instrument"/></svg>
+              <span class="telescope-photo"></span>
               <span class="telescope-shutter telescope-shutter-left"></span>
               <span class="telescope-shutter telescope-shutter-right"></span>
             </span>
@@ -103,10 +73,10 @@
             <span class="telescope-arrow" aria-hidden="true">&#8599;</span>
           </span>
         </button>
-        <button class="telescope-card" type="button" data-filter="data" aria-pressed="false" aria-controls="constellation-dome project-grid" data-tone="plum">
+        <button class="telescope-card" type="button" data-filter="data" aria-pressed="false" aria-haspopup="dialog" aria-controls="constellation-dome project-grid" data-tone="plum">
           <span class="telescope-portal" aria-hidden="true">
             <span class="telescope-window">
-              <svg class="telescope-svg" viewBox="0 0 200 184" focusable="false"><use href="#scope-instrument"/></svg>
+              <span class="telescope-photo"></span>
               <span class="telescope-shutter telescope-shutter-left"></span>
               <span class="telescope-shutter telescope-shutter-right"></span>
             </span>
@@ -117,10 +87,10 @@
             <span class="telescope-arrow" aria-hidden="true">&#8599;</span>
           </span>
         </button>
-        <button class="telescope-card" type="button" data-filter="ba" aria-pressed="false" aria-controls="constellation-dome project-grid" data-tone="sage">
+        <button class="telescope-card" type="button" data-filter="ba" aria-pressed="false" aria-haspopup="dialog" aria-controls="constellation-dome project-grid" data-tone="sage">
           <span class="telescope-portal" aria-hidden="true">
             <span class="telescope-window">
-              <svg class="telescope-svg" viewBox="0 0 200 184" focusable="false"><use href="#scope-instrument"/></svg>
+              <span class="telescope-photo"></span>
               <span class="telescope-shutter telescope-shutter-left"></span>
               <span class="telescope-shutter telescope-shutter-right"></span>
             </span>
@@ -131,10 +101,10 @@
             <span class="telescope-arrow" aria-hidden="true">&#8599;</span>
           </span>
         </button>
-        <button class="telescope-card" type="button" data-filter="ai" aria-pressed="false" aria-controls="constellation-dome project-grid" data-tone="copper">
+        <button class="telescope-card" type="button" data-filter="ai" aria-pressed="false" aria-haspopup="dialog" aria-controls="constellation-dome project-grid" data-tone="copper">
           <span class="telescope-portal" aria-hidden="true">
             <span class="telescope-window">
-              <svg class="telescope-svg" viewBox="0 0 200 184" focusable="false"><use href="#scope-instrument"/></svg>
+              <span class="telescope-photo"></span>
               <span class="telescope-shutter telescope-shutter-left"></span>
               <span class="telescope-shutter telescope-shutter-right"></span>
             </span>
@@ -146,17 +116,16 @@
           </span>
         </button>
       </div>
-      <div id="constellation-dome" class="constellation-dome" role="region" aria-labelledby="scope-title" hidden>
+      <dialog id="constellation-dome" class="constellation-dome" aria-labelledby="scope-title">
         <div class="dome-header">
-          <div>
-            <p class="dome-eyebrow" data-i18n="skyEyebrow">KHUNG TRỜI CHÒM SAO</p>
-            <p class="dome-hint" data-i18n="skyHint">Chọn một chòm sao để xoay kính ngắm tới lĩnh vực tương ứng</p>
-          </div>
-          <button type="button" id="close-sky" class="dome-close" data-i18n="closeSky">Thu kính lại</button>
+          <p class="dome-eyebrow" data-i18n="skyEyebrow">KHUNG TR&#7900;I CH&#210;M SAO</p>
+          <button type="button" id="close-sky" class="dome-close" data-i18n="closeSky" autofocus>Thu k&#237;nh l&#7841;i</button>
         </div>
-        <div id="scope-summary" class="scope-summary"></div>
-        <div id="constellation-sky" class="constellation-sky"></div>
-      </div>
+        <div class="dome-view">
+          <div id="constellation-sky" class="constellation-sky"></div>
+          <div id="scope-summary" class="scope-summary"></div>
+        </div>
+      </dialog>
       <div class="project-toolbar"><div class="filters" role="group" aria-label="Project filters"><button class="filter active" type="button" data-filter="all" aria-pressed="true" data-i18n="all">Tất cả</button></div><span id="project-count" class="project-count" role="status" aria-live="polite" aria-atomic="true"></span></div>
       <div id="project-grid" class="project-grid"></div>
       <noscript><p>JavaScript is required for project filters and language switching. Explore my projects on <a href="https://github.com/HquanhocUIT">GitHub</a>.</p></noscript>

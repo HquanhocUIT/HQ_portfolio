@@ -358,7 +358,6 @@ h2 { font-family: var(--serif); font-size: 36px; font-weight: 500; letter-spacin
 .section-heading .eyebrow { margin-bottom: 12px; }
 
 /* Telescope selector */
-.telescope-defs { position: absolute; pointer-events: none; }
 .telescope-stage {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -372,7 +371,6 @@ h2 { font-family: var(--serif); font-size: 36px; font-weight: 500; letter-spacin
 .telescope-card {
   --scope-night: #0c192b;
   --scope-tube: #426995;
-  --scope-light: #9bdef6;
   display: grid;
   grid-template-rows: auto 1fr;
   gap: 12px;
@@ -385,9 +383,9 @@ h2 { font-family: var(--serif); font-size: 36px; font-weight: 500; letter-spacin
   text-align: left;
   transition: border-color .24s, box-shadow .24s;
 }
-.telescope-card[data-tone=plum] { --scope-night: #1f182d; --scope-tube: #806393; --scope-light: #dec8f5; }
-.telescope-card[data-tone=sage] { --scope-night: #102522; --scope-tube: #537f70; --scope-light: #a7ddbb; }
-.telescope-card[data-tone=copper] { --scope-night: #2e1b19; --scope-tube: #a7644f; --scope-light: #ffcf99; }
+.telescope-card[data-tone=plum] { --scope-night: #1f182d; --scope-tube: #806393; --scope-photo-position: right top; }
+.telescope-card[data-tone=sage] { --scope-night: #102522; --scope-tube: #537f70; --scope-photo-position: left bottom; }
+.telescope-card[data-tone=copper] { --scope-night: #2e1b19; --scope-tube: #a7644f; --scope-photo-position: right bottom; }
 .telescope-card:is(:focus-visible, [aria-pressed=true]) {
   border-color: var(--blue);
   box-shadow: inset 0 0 0 1px var(--blue);
@@ -428,18 +426,15 @@ h2 { font-family: var(--serif); font-size: 36px; font-weight: 500; letter-spacin
   border-radius: 50%;
   box-shadow: 0 0 0 10px #ffffff0c, 0 0 0 22px #ffffff09;
 }
-.telescope-svg {
+.telescope-photo {
   position: relative;
-  display: block;
   width: 100%;
-  height: auto;
-  color: var(--scope-light);
+  aspect-ratio: 1;
+  background: url('../assets/telescope-studio.webp') var(--scope-photo-position, left top) / 200% 200% no-repeat;
+  mask-image: radial-gradient(ellipse 74% 73%, #000 48%, transparent 76%);
+  transition: transform .56s var(--ease-out);
 }
-.telescope-barrel {
-  transform-origin: 100px 90px;
-  transform: rotate(var(--scope-aim, 0deg));
-  transition: transform .52s var(--ease-out);
-}
+.telescope-card:is(:focus-visible, [aria-pressed=true]) .telescope-photo { transform: scale(1.07); }
 .telescope-shutter {
   position: absolute;
   inset-block: 0;
@@ -454,9 +449,9 @@ h2 { font-family: var(--serif); font-size: 36px; font-weight: 500; letter-spacin
 .telescope-shutter-left { left: 0; --shutter-edge: 100%; --shutter-travel: -105%; }
 .telescope-shutter-right { right: 0; --shutter-edge: 0%; --shutter-travel: 105%; }
 .telescope-card:is(:focus-visible, [aria-pressed=true]) .telescope-shutter { transform: translateX(var(--shutter-travel)); }
-.telescope-card:is(:focus-visible, [aria-pressed=true]) { --scope-aim: -8deg; }
 @media (hover: hover) {
-  .telescope-card:hover { --scope-aim: -8deg; border-color: #91a8cb; }
+  .telescope-card:hover { border-color: #91a8cb; }
+  .telescope-card:hover .telescope-photo { transform: scale(1.07); }
   .telescope-card:hover .telescope-shutter { transform: translateX(var(--shutter-travel)); }
 }
 .telescope-caption {
@@ -495,21 +490,6 @@ h2 { font-family: var(--serif); font-size: 36px; font-weight: 500; letter-spacin
   background: var(--blue-dark);
   color: #fff;
 }
-.scope-summary {
-  display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-  gap: 16px 24px;
-  margin-block: 18px;
-  padding: 14px 16px;
-  border: 1px solid #7789ad55;
-  border-radius: 12px;
-  background: #070f2580;
-}
-.scope-summary h3 { font-family: var(--serif); font-size: 1.25rem; color: #f3f7ff; }
-.scope-summary p { margin-top: 4px; color: #b3c4dc; font-size: .68rem; letter-spacing: .06em; }
-.scope-summary ul { display: grid; gap: 4px; padding-left: 18px; font-size: .8rem; }
-.scope-summary li::marker { color: #9ec6ff; }
-
 .ongoing-panel {
   grid-column: 1 / -1;
   padding: 48px 36px;
@@ -537,135 +517,178 @@ h2 { font-family: var(--serif); font-size: 36px; font-weight: 500; letter-spacin
 .ongoing-panel h3 { font-family: var(--serif); font-size: 26px; font-weight: 500; margin-bottom: 10px; }
 .ongoing-panel p { font-size: 15px; color: var(--muted); max-width: 540px; margin-inline: auto; line-height: 1.8; }
 
-/* Constellation Sky Dome */
-@keyframes twinkle {
-  0%, 100% { opacity: 0.28; }
-  50% { opacity: 0.95; }
-}
-@keyframes domeOpen {
-  from { opacity: 0; transform: translateY(12px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
+/* Full-viewport eyepiece */
+html:has(.constellation-dome[open]) { overflow: hidden; }
 .constellation-dome {
-  margin-bottom: 28px;
-  padding: 20px 22px 18px;
-  border-radius: 20px;
-  border: 1px solid #1e2d4f;
-  background: radial-gradient(ellipse at 50% 35%, #16254a 0%, #0b132b 62%, #060a17 100%);
-  color: #e2e8f0;
-  box-shadow: 0 26px 56px -22px rgba(6, 10, 23, 0.55);
-  animation: domeOpen 0.42s var(--ease-out) both;
+  --star-color: #9fddff;
+  --lens-color: #172f4b;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(ellipse at 38% 52%, #111c31, #050911 68%);
+  color: #ecf3ff;
+  overflow: auto;
 }
-.constellation-dome[hidden] { display: none; }
+.constellation-dome[data-scope=data] { --star-color: #e0baff; --lens-color: #352446; }
+.constellation-dome[data-scope=ba] { --star-color: #a1eaca; --lens-color: #163c35; }
+.constellation-dome[data-scope=ai] { --star-color: #ffc89b; --lens-color: #412d25; }
+.constellation-dome::backdrop { background: #050911; backdrop-filter: none; }
+.constellation-dome[open] { animation: eyepiece-enter .42s var(--ease-out) both; }
+@keyframes eyepiece-enter { from { opacity: .2; } to { opacity: 1; } }
+@keyframes lens-reveal {
+  from { clip-path: circle(6%); transform: scale(.86); opacity: .3; }
+  to { clip-path: circle(50%); transform: scale(1); opacity: 1; }
+}
 .dome-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 12px;
+  padding: max(12px, env(safe-area-inset-top)) clamp(16px, 4vw, 56px) 12px;
+  border-bottom: 1px solid #afc5e320;
+  background: #080e1aeb;
 }
 .dome-eyebrow {
-  font-size: 11px;
+  color: #b8c8e1;
+  font-size: .7rem;
   font-weight: 600;
-  letter-spacing: 1.6px;
-  color: #93c5fd;
-  margin-bottom: 2px;
+  letter-spacing: .14em;
 }
-.dome-hint { font-size: 13px; color: #94a3b8; }
 .dome-close {
+  min-height: 44px;
+  flex-shrink: 0;
   padding: 8px 14px;
+  border: 1px solid #5c6a84;
   border-radius: 8px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  background: rgba(15, 23, 42, 0.6);
-  color: #e2e8f0;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background 0.2s, border-color 0.2s;
+  background: #192336;
+  color: #f3f6ff;
+  font-size: .78rem;
 }
-.dome-close:hover { background: rgba(30, 41, 59, 0.9); border-color: rgba(147, 197, 253, 0.5); }
-
+.dome-close:hover { background: #263651; }
+.constellation-dome :focus-visible { outline: 2px solid #e0edff; outline-offset: 4px; }
+.dome-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .9fr);
+  align-items: center;
+  gap: clamp(24px, 6vw, 84px);
+  width: min(100%, 1260px);
+  min-height: calc(100% - 70px);
+  margin-inline: auto;
+  padding: 34px clamp(20px, 5vw, 72px) max(36px, env(safe-area-inset-bottom));
+}
 .constellation-sky {
   position: relative;
-  width: 100%;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  background: radial-gradient(circle at 50% 50%, rgba(30, 58, 138, 0.12) 0%, transparent 72%);
+  isolation: isolate;
+  justify-self: center;
+  width: min(100%, 75vh, 660px);
+  aspect-ratio: 1;
+  border: 1px solid #8696b66b;
+  border-radius: 50%;
+  background: radial-gradient(circle at 47% 45%, var(--lens-color), #0a1120 72%);
+  box-shadow: 0 0 0 8px #151e30, 0 0 0 9px #8595b23b, 0 0 0 20px #070c15, 0 0 66px #457bb03b;
 }
-.sky-svg { display: block; width: 100%; height: auto; }
-.celestial-ring { fill: none; stroke: rgba(148, 163, 184, 0.11); stroke-dasharray: 4 6; }
-.celestial-axis { stroke: rgba(148, 163, 184, 0.08); }
-.sky-twinkle { fill: #f8fafc; animation: twinkle 3.6s ease-in-out infinite; }
-.sky-twinkle:nth-child(2n) { animation-delay: 0.9s; }
-.sky-twinkle:nth-child(3n) { animation-delay: 1.8s; }
-.sky-twinkle:nth-child(5n) { animation-delay: 2.6s; }
-.sky-bridge { fill: none; stroke: rgba(148, 163, 184, 0.16); stroke-width: 1; stroke-dasharray: 3 6; }
-
-.sky-reticle { transition: transform 0.65s var(--ease-out); pointer-events: none; }
-.sky-svg[data-scope=web] .sky-reticle { transform: translate(165px, 175px); }
-.sky-svg[data-scope=data] .sky-reticle { transform: translate(405px, 225px); }
-.sky-svg[data-scope=ba] .sky-reticle { transform: translate(635px, 155px); }
-.sky-svg[data-scope=ai] .sky-reticle { transform: translate(850px, 220px); }
-.reticle-outer { fill: none; stroke: rgba(248, 250, 252, 0.28); stroke-width: 1.1; stroke-dasharray: 5 5; }
-.reticle-inner { fill: none; stroke: rgba(248, 250, 252, 0.18); stroke-width: 1; }
-.reticle-ticks { stroke: rgba(248, 250, 252, 0.42); stroke-width: 1.2; }
-
-.constellation { cursor: pointer; opacity: 0.45; transition: opacity 0.32s var(--ease-out); outline: none; }
-.constellation:focus-visible .constellation-name { text-decoration: underline; text-underline-offset: 4px; }
-.star-node:focus { outline: none; }
-.star-node:focus-visible .star-halo { stroke: #fff; stroke-width: 1.5; }
-.constellation[data-sky-scope=web] { --c-color: #7DD3FC; }
-.constellation[data-sky-scope=data] { --c-color: #D8B4FE; }
-.constellation[data-sky-scope=ba] { --c-color: #86EFAC; }
-.constellation[data-sky-scope=ai] { --c-color: #FDBA74; }
-.constellation:hover, .constellation.is-active { opacity: 1; }
-.constellation-lines line {
-  stroke: var(--c-color, #93c5fd);
-  stroke-width: 1.3;
-  stroke-opacity: 0.55;
-  transition: stroke-width 0.3s, stroke-opacity 0.3s;
-}
-.constellation.is-active .constellation-lines line {
-  stroke-width: 1.9;
-  stroke-opacity: 0.92;
-}
-.star-halo {
-  fill: var(--c-color, #93c5fd);
-  fill-opacity: 0.18;
-  transition: r 0.3s var(--ease-out), fill-opacity 0.3s;
-}
-.constellation.is-active .star-halo { fill-opacity: 0.3; }
-.star-core {
-  fill: #fff;
-  filter: drop-shadow(0 0 5px var(--c-color, #93c5fd));
-}
-.star-label {
-  font-family: var(--sans);
-  font-size: 11px;
-  font-weight: 500;
-  fill: #cbd5e1;
-  opacity: 0;
-  transition: opacity 0.25s;
+.constellation-sky::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 60px 11px #0009;
   pointer-events: none;
 }
-.constellation.is-active .star-label,
-.constellation:hover .star-label { opacity: 1; }
-.star-node.is-project-star { cursor: pointer; }
-.star-node.is-project-star:hover .star-halo { fill-opacity: 0.52; }
-.star-node.is-project-star:hover .star-label { fill: #fff; font-weight: 600; }
-
-.constellation-name {
-  font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 600;
-  fill: #f8fafc;
+.constellation-dome[open] .constellation-sky { animation: lens-reveal .68s var(--ease-out); }
+.sky-svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+.celestial-ring { fill: none; stroke: #b3cef73b; stroke-dasharray: 2 6; }
+.celestial-axis { stroke: #b3cef726; }
+.sky-twinkle { fill: #f8faff; opacity: .55; }
+.sky-twinkle:nth-child(2n) { opacity: .28; }
+.constellation-lines { stroke: var(--star-color); stroke-width: 1.4; opacity: .62; }
+.star-marker {
+  position: absolute;
+  z-index: 2;
+  top: var(--star-y);
+  left: var(--star-x);
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--star-color);
 }
-.constellation-sub {
-  font-family: var(--sans);
-  font-size: 11px;
+.star-marker::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f8fcff;
+  box-shadow: 0 0 0 5px color-mix(in srgb, currentColor, transparent 80%), 0 0 12px 3px currentColor;
+}
+.star-marker span {
+  position: absolute;
+  bottom: 33px;
+  width: max-content;
+  max-width: 110px;
+  color: #eef5ff;
+  font-size: clamp(.62rem, 1vw, .86rem);
   font-weight: 500;
-  fill: var(--c-color, #93c5fd);
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 4px #000, 0 1px 8px #000;
+}
+button.star-marker:hover::before, button.star-marker:focus-visible::before { box-shadow: 0 0 0 8px #ffffff33, 0 0 18px 3px currentColor; }
+button.star-marker:hover span, button.star-marker:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
+.scope-summary { min-width: 0; }
+.scope-summary h2 {
+  color: #f2f6ff;
+  font-size: clamp(2rem, 4.8vw, 4rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.scope-tagline {
+  margin-top: 14px;
+  color: var(--star-color);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .09em;
+}
+.scope-summary ul {
+  display: grid;
+  gap: 10px;
+  margin-block: 22px;
+  padding: 18px 0 0 18px;
+  border-top: 1px solid #afc5e335;
+  color: #dbe6f8;
+  font-size: .88rem;
+  line-height: 1.55;
+}
+.scope-summary li::marker { color: var(--star-color); }
+.dome-hint { color: #b3c4de; font-size: .78rem; }
+@media (max-width: 680px) {
+  .dome-view {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 30px;
+    padding: 27px clamp(20px, 6vw, 36px) 32px;
+  }
+  .constellation-sky { width: min(100%, 400px); }
+  .scope-summary { max-width: 400px; width: 100%; justify-self: center; }
+  .scope-summary ul { margin-block: 14px; padding-top: 12px; gap: 7px; font-size: .8rem; }
 }
 
 .project-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; }
@@ -1065,14 +1088,8 @@ dialog::backdrop { background: #10244891; backdrop-filter: blur(4px); }
   .telescope-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; }
   .telescope-card { padding: 9px 8px; }
   .telescope-arrow { display: none; }
-  .scope-summary { grid-template-columns: 1fr; gap: 8px; }
   .ongoing-panel { padding: 36px 20px; }
   .ongoing-panel h3 { font-size: 22px; }
-  .constellation-dome { padding: 16px 14px; }
-  .dome-header { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .constellation-name { font-size: 18px; }
-  .constellation-sub { font-size: 14px; }
-  .star-label { font-size: 13px; }
   .filter { font-size: 12px; padding: 8px 10px; }
   .project-count { font-size: 12px; }
   .project-grid { grid-template-columns: 1fr; gap: 28px; }
@@ -1167,8 +1184,6 @@ dialog::backdrop { background: #10244891; backdrop-filter: blur(4px); }
   .button:hover, .project-card:hover, .project-card:hover .project-cover img,
   .hero-portrait:hover .portrait-figure, .hero-portrait:hover .portrait-backdrop,
   .hero-portrait:hover .portrait-box img,
-  .telescope-barrel,
-  .sky-reticle, .sky-twinkle, .constellation-dome,
   .cert-card:hover, .cert-card:hover .cert-thumb img,
   .award-row:hover, .skill-group:hover, .education:hover { transform: none; }
 }
