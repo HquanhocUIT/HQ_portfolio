@@ -10,7 +10,6 @@ const email = 'nguyenphanhoangquan123@gmail.com';
 let saved;
 try { saved = localStorage.getItem('portfolio-language'); } catch { /* Preferences are optional. */ }
 let language = resolveLanguage(location.search, saved);
-let category = 'all';
 let copy;
 let projects;
 const dialog = $('#project-dialog');
@@ -29,23 +28,6 @@ function visual(project) {
   return `<span class="area-wordmark">VietJourney</span><span class="visual-label">${escape(text('visualTravel'))}</span><span class="visual-nodes">${['One', 'Two', 'Three'].map((suffix, index) => `<span class="visual-node">${icon(symbols[index])}<span>${escape(text('travelVisual' + suffix))}</span></span>`).join('')}</span>`;
 }
 
-function renderProjects() {
-  const grid = $('#project-grid');
-  if (category === 'ba' || category === 'ai') {
-    const isBa = category === 'ba';
-    grid.innerHTML = `<div class="ongoing-panel" data-tone="${isBa ? 'sage' : 'copper'}">
-      <span class="ongoing-badge">${escape(text('ongoingBadge'))}</span>
-      <h3>${escape(text(isBa ? 'ongoingBaTitle' : 'ongoingAiTitle'))}</h3>
-      <p>${escape(text(isBa ? 'ongoingBaText' : 'ongoingAiText'))}</p>
-    </div>`;
-    $('#project-count').textContent = text('ongoingBadge');
-    return;
-  }
-  const selected = filterProjects(projects, category);
-  renderProjectCards(grid, selected);
-  $('#project-count').textContent = `${selected.length} ${text('projectCount')}`;
-}
-
 function renderProjectCards(grid, selected) {
   grid.innerHTML = selected.map(project => `
     <article class="project-card" data-project="${escape(project.id)}">
@@ -58,9 +40,6 @@ function renderProjectCards(grid, selected) {
         <div class="project-links"><button type="button" data-open="${escape(project.id)}">${escape(text('details'))}</button><a href="${safeURL(project.source)}" target="_blank" rel="noopener noreferrer">GitHub</a></div>
       </div>
     </article>`).join('');
-  Array.from(grid.children).forEach((card, index) => {
-    card.style.setProperty('--card-index', index);
-  });
 }
 
 function setLanguage(next) {
@@ -74,15 +53,16 @@ function setLanguage(next) {
   $$('[data-alt]').forEach(element => element.setAttribute('alt', text(element.dataset.alt)));
   $$('[data-lang]').forEach(button => { button.setAttribute('aria-pressed', String(button.dataset.lang === language)); button.disabled = false; });
   $('#navigation').setAttribute('aria-label', text('navLabel'));
-  $('.filters').setAttribute('aria-label', text('filtersLabel'));
   $('#copy-status').textContent = '';
   $$('[data-count-for]').forEach(el => {
     const scope = el.dataset.countFor;
     el.textContent = `${filterProjects(projects, scope).length} ${text('projectCount')}`;
   });
   try { localStorage.setItem('portfolio-language', language); } catch { /* Page remains usable without storage. */ }
-  renderProjects();
-  if (dome.open) renderSky();
+  $$('[data-room]').forEach(button => { button.disabled = false; });
+  renderProjectCards($('#project-grid'), projects);
+  $('#project-count').textContent = `${projects.length} ${text('projectCount')}`;
+  if (room.open) renderRoom(room.dataset.discipline);
 }
 
 function showProject(id) {
@@ -107,177 +87,84 @@ $$('[data-lang]').forEach(button => {
   button.addEventListener('click', () => {
     const url = new URL(location.href);
     url.searchParams.set('lang', button.dataset.lang);
-    history.replaceState(null, '', url);
+    history.replaceState(history.state, '', url);
     setLanguage(button.dataset.lang);
   });
 });
 
-const scopes = {
-  web: {
-    titleKey: 'web', tagKey: 'webTag', bullets: ['webB1', 'webB2', 'webB3', 'webB4'],
-    center: [165, 175],
-    stars: [
-      { x: 105, y: 120, id: 'battery', label: 'Battery Shop' },
-      { x: 215, y: 100, id: 'ganh', label: 'Gánh Mưu Sinh' },
-      { x: 235, y: 215, id: 'area', label: 'Cellaxnet' },
-      { x: 115, y: 245, id: 'travel', label: 'Travel Risk AI' },
-    ],
-    edges: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]],
-  },
-  data: {
-    titleKey: 'data', tagKey: 'dataTag', bullets: ['dataB1', 'dataB2', 'dataB3', 'dataB4'],
-    center: [405, 225],
-    stars: [
-      { x: 345, y: 185, id: 'superstore', label: 'Superstore BI' },
-      { x: 405, y: 255, id: 'area', label: 'Cellaxnet' },
-      { x: 465, y: 195, label: 'OLAP Cube' },
-      { x: 430, y: 145, label: 'ETL · SSIS' },
-    ],
-    edges: [[0, 1], [1, 2], [2, 3], [3, 0]],
-  },
-  ba: {
-    titleKey: 'ba', tagKey: 'baTag', bullets: ['baB1', 'baB2', 'baB3', 'baB4'],
-    center: [635, 155], ongoing: true,
-    stars: [
-      { x: 585, y: 115, label: 'UML' },
-      { x: 675, y: 105, label: 'SRS' },
-      { x: 690, y: 190, label: 'BPMN' },
-      { x: 595, y: 205, label: 'Ongoing' },
-    ],
-    edges: [[0, 1], [1, 2], [2, 3], [3, 0]],
-  },
-  ai: {
-    titleKey: 'ai', tagKey: 'aiTag', bullets: ['aiB1', 'aiB2', 'aiB3', 'aiB4'],
-    center: [850, 220], ongoing: true,
-    stars: [
-      { x: 790, y: 180, label: 'ML / DL' },
-      { x: 855, y: 145, label: 'FastAPI' },
-      { x: 915, y: 200, label: 'Vision' },
-      { x: 850, y: 270, label: 'Ongoing' },
-    ],
-    edges: [[0, 1], [1, 2], [2, 3], [3, 0], [1, 3]],
-  },
-};
-
-const skyStars = [
-  [48, 42, 1.3, 0.2], [95, 290, 1.1, 1.4], [148, 52, 1.6, 0.8], [260, 48, 1.2, 2.1], [295, 315, 1.5, 0.5],
-  [335, 76, 1.1, 1.9], [390, 46, 1.4, 1.1], [485, 68, 1.7, 2.6], [520, 310, 1.2, 0.4], [555, 58, 1.3, 1.7],
-  [615, 325, 1.5, 2.3], [670, 48, 1.2, 0.9], [735, 95, 1.6, 1.5], [760, 305, 1.3, 2.8], [815, 58, 1.1, 0.6],
-  [905, 72, 1.7, 1.3], [945, 130, 1.2, 2.2], [940, 315, 1.4, 0.3], [52, 200, 1.1, 2.4], [525, 195, 1.4, 1.0],
-  [305, 150, 1.0, 2.7], [735, 245, 1.1, 0.7], [190, 330, 1.3, 1.8], [460, 335, 1.5, 0.1], [895, 340, 1.2, 2.0],
-];
-
-const dome = $('#constellation-dome');
-const sky = $('#constellation-sky');
-const roomProjects = $('#scope-projects');
+const room = $('#work-room');
+const roomProjects = $('#room-projects');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const ongoing = { ba: ['ongoingBaTitle', 'ongoingBaText'], ai: ['ongoingAiTitle', 'ongoingAiText'] };
+let activeEntry;
 
-function renderSky() {
-  const scope = scopes[category];
-  dome.dataset.scope = category;
-  renderProjectCards(roomProjects, scope.ongoing ? [] : filterProjects(projects, category));
-  $('#scope-summary').innerHTML = `
-    <h2 id="scope-title">${escape(text(scope.titleKey))}</h2>
-    <p class="scope-tagline">${escape(text(scope.tagKey))}</p>
-    <ul>${scope.bullets.map(key => `<li>${escape(text(key))}</li>`).join('')}</ul>
-    ${scope.ongoing ? '' : `<p class="dome-hint">${escape(text('skyHint'))}</p>`}
+function renderRoom(discipline) {
+  room.dataset.discipline = discipline;
+  const notes = ['B1', 'B2', 'B3', 'B4'];
+  $('#room-summary').innerHTML = `
+    <div>
+      <p class="eyebrow">${escape(text(discipline + 'Tag'))}</p>
+      <h2 id="room-title">${escape(text(discipline))}</h2>
+    </div>
+    <ul>${notes.map(note => `<li>${escape(text(discipline + note))}</li>`).join('')}</ul>
   `;
-
-  const size = 400;
-  const [centerX, centerY] = scope.center;
-  const stars = scope.stars.map(star => ({
-    ...star,
-    x: size / 2 + (star.x - centerX) * 1.55,
-    y: size / 2 + (star.y - centerY) * 1.55,
-  }));
-  const background = skyStars.map(([x, y, r]) =>
-    `<circle class="sky-twinkle" cx="${x * .4}" cy="${y + 14}" r="${r}"/>`
-  ).join('');
-  const lines = scope.edges.map(([a, b]) =>
-    `<line x1="${stars[a].x}" y1="${stars[a].y}" x2="${stars[b].x}" y2="${stars[b].y}"/>`
-  ).join('');
-  sky.innerHTML = `
-    <svg class="sky-svg" viewBox="0 0 ${size} ${size}" aria-hidden="true">
-      ${background}
-      <circle cx="200" cy="200" r="152" class="celestial-ring"/>
-      <circle cx="200" cy="200" r="104" class="celestial-ring"/>
-      <path class="celestial-axis" d="M32 200h336M200 32v336"/>
-      <g class="constellation-lines">${lines}</g>
-    </svg>
-  `;
-  stars.forEach(({ x, y, label, id }) => {
-    const marker = document.createElement(id ? 'button' : 'span');
-    marker.className = 'star-marker';
-    marker.style.setProperty('--star-x', `${x / size * 100}%`);
-    marker.style.setProperty('--star-y', `${y / size * 100}%`);
-    const caption = document.createElement('span');
-    caption.textContent = label === 'Ongoing' ? text('ongoingBadge') : label;
-    marker.append(caption);
-    if (id) {
-      marker.type = 'button';
-      marker.dataset.open = id;
-    }
-    sky.append(marker);
-  });
-}
-
-function selectDiscipline(next) {
-  category = next;
-  $$('[data-filter]').forEach(filter => filter.setAttribute('aria-pressed', String(filter.dataset.filter === category)));
-  renderProjects();
-}
-
-async function openRoom(button, { animate = true, updateURL = true } = {}) {
-  if (!projects || $('.door-flight') || dome.open) return;
-  selectDiscipline(button.dataset.filter);
-  if (category === 'all') return;
-  renderSky();
-  if (animate && !reducedMotion.matches) {
-    const portal = button.querySelector('.telescope-portal');
-    const flight = document.createElement('div');
-    flight.className = 'door-flight';
-    flight.setAttribute('aria-hidden', 'true');
-    flight.dataset.tone = button.dataset.tone;
-    const door = portal.cloneNode(true);
-    const { left, top, width, height } = portal.getBoundingClientRect();
-    door.style.width = `${width}px`;
-    door.style.height = `${height}px`;
-    door.style.left = `${left}px`;
-    door.style.top = `${top}px`;
-    flight.append(door);
-    document.body.append(flight);
-    const x = innerWidth / 2 - left - width / 2;
-    const y = innerHeight / 2 - top - height / 2;
-    const scale = Math.max(innerWidth / width, innerHeight / height) * 1.22;
-    try {
-      await door.animate([
-        { transform: 'none' },
-        { transform: `translate(${x}px, ${y}px) scale(${scale})` },
-      ], { duration: 660, fill: 'forwards', easing: 'cubic-bezier(.56,.02,.22,1)' }).finished;
-    } finally {
-      flight.remove();
-    }
+  if (ongoing[discipline]) {
+    const [title, description] = ongoing[discipline];
+    roomProjects.innerHTML = `<section class="room-progress"><span>${escape(text('ongoingBadge'))}</span><h3>${escape(text(title))}</h3><p>${escape(text(description))}</p></section>`;
+  } else {
+    renderProjectCards(roomProjects, filterProjects(projects, discipline));
   }
-  if (updateURL) {
+}
+
+async function enterDoor(entry) {
+  if (reducedMotion.matches) return;
+  const doorway = entry.querySelector('.doorway');
+  const { left, top, width, height } = doorway.getBoundingClientRect();
+  if (!width || !height || top < -height || top > innerHeight) return;
+  const flight = document.createElement('div');
+  flight.className = 'door-flight';
+  flight.dataset.discipline = entry.dataset.room;
+  flight.setAttribute('aria-hidden', 'true');
+  const movingDoor = doorway.cloneNode(true);
+  Object.assign(movingDoor.style, {
+    width: `${width}px`, height: `${height}px`, left: `${left}px`, top: `${top}px`,
+  });
+  flight.append(movingDoor);
+  document.body.append(flight);
+  const x = (innerWidth - width) / 2 - left;
+  const y = (innerHeight - height) / 2 - top;
+  const scale = Math.max(innerWidth / width, innerHeight / height) * 1.18;
+  try {
+    await movingDoor.animate([
+      { transform: 'none' },
+      { transform: `translate(${x}px,${y}px) scale(${scale})` },
+    ], { duration: 690, fill: 'forwards', easing: 'cubic-bezier(.53,.04,.26,1)' }).finished;
+  } finally {
+    flight.remove();
+  }
+}
+
+async function openRoom(entry, { fromHistory = false } = {}) {
+  if (!projects || room.open || $('.door-flight')) return;
+  activeEntry = entry;
+  const discipline = entry.dataset.room;
+  if (!fromHistory) {
+    await enterDoor(entry);
     const url = new URL(location.href);
-    url.searchParams.set('room', category);
+    url.searchParams.set('room', discipline);
     history.pushState({ ...history.state, openedRoom: true }, '', url);
   }
-  dome.scrollTop = 0;
-  dome.showModal();
+  renderRoom(discipline);
+  room.showModal();
+  room.scrollTop = 0;
 }
 
-$$('[data-filter]').forEach(button => button.addEventListener('click', () => openRoom(button)));
-
-sky.addEventListener('click', event => {
-  const star = event.target.closest('[data-open]');
-  if (star) showProject(star.dataset.open);
-});
-
-$('#close-sky').addEventListener('click', () => dome.close());
-dome.addEventListener('close', () => {
+$$('[data-room]').forEach(entry => entry.addEventListener('click', () => openRoom(entry)));
+$('#close-room').addEventListener('click', () => room.close());
+room.addEventListener('close', () => {
+  if (room.open) return;
   roomProjects.replaceChildren();
-  $('.telescope-card[aria-pressed=true]')?.focus({ preventScroll: true });
+  activeEntry?.focus({ preventScroll: true });
   const url = new URL(location.href);
   if (!url.searchParams.has('room')) return;
   if (history.state?.openedRoom) {
@@ -357,7 +244,7 @@ let currentMilestone = timeline[0];
 let storyFrame;
 function syncStory() {
   storyFrame = undefined;
-  const next = timeline.findLast(item => item.getBoundingClientRect().top <= innerHeight * .53) ?? timeline[0];
+  const next = timeline.findLast(item => item.getBoundingClientRect().top <= innerHeight * .42) ?? timeline[0];
   if (next === currentMilestone) return;
   currentMilestone.removeAttribute('aria-current');
   next.setAttribute('aria-current', 'step');
@@ -375,10 +262,10 @@ window.addEventListener('resize', scheduleStory);
 scheduleStory();
 
 function syncRoomFromURL() {
-  const room = new URLSearchParams(location.search).get('room');
-  const button = $$('.telescope-card').find(item => item.dataset.filter === room);
-  if (button) openRoom(button, { animate: false, updateURL: false });
-  else if (dome.open) dome.close();
+  const discipline = new URLSearchParams(location.search).get('room');
+  const entry = $$('[data-room]').find(item => item.dataset.room === discipline);
+  if (entry) openRoom(entry, { fromHistory: true });
+  else if (room.open) room.close();
 }
 window.addEventListener('popstate', () => {
   if (!copy) return;

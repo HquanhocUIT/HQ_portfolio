@@ -25,7 +25,7 @@ try {
   assert.equal(await page.locator('a[href^="mailto:"]').count(), 1);
   await page.screenshot({ path: 'test-results/desktop-vi.png', fullPage: true });
   console.log('Initial page and screenshot passed.');
-  const eyepiece = page.locator('#constellation-dome');
+  const room = page.locator('#work-room');
   const detail = page.locator('#project-dialog');
   const scopes = {
     web: ['battery', 'ganh', 'area', 'travel'],
@@ -34,46 +34,43 @@ try {
     ai: [],
   };
   for (const [scope, expectedProjects] of Object.entries(scopes)) {
-    const telescope = page.locator(`[data-filter="${scope}"]`);
-    await telescope.focus();
+    const entry = page.locator(`[data-room="${scope}"]`);
+    await entry.focus();
     await page.keyboard.press('Enter');
-    await eyepiece.waitFor();
-    assert.equal(await eyepiece.getAttribute('data-scope'), scope);
+    await room.waitFor();
+    assert.equal(await room.getAttribute('data-discipline'), scope);
     assert.equal(new URL(page.url()).searchParams.get('room'), scope);
-    const bounds = await eyepiece.boundingBox();
-    assert.equal(bounds.width, page.viewportSize().width);
-    assert.equal(bounds.height, page.viewportSize().height);
-    assert.equal(await eyepiece.locator('.star-marker').count(), 4);
-    assert.deepEqual(await eyepiece.locator('#constellation-sky [data-open]').evaluateAll(stars => stars.map(star => star.dataset.open)), expectedProjects);
+    const bounds = await room.evaluate(element => ({ width: element.offsetWidth, height: element.offsetHeight }));
+    assert.deepEqual(bounds, page.viewportSize());
+    assert.equal(await room.locator('#room-summary li').count(), 4);
+    assert.deepEqual(await room.locator('.project-card').evaluateAll(cards => cards.map(card => card.dataset.project)), expectedProjects);
     if (scope === 'web') {
-      await eyepiece.locator('#constellation-sky [data-open="area"]').click();
+      await room.locator('.project-links [data-open="area"]').click();
       assert.equal(await detail.locator('#dialog-title').innerText(), 'Cellaxnet');
       await page.keyboard.press('Escape');
       assert.equal(await detail.isVisible(), false);
-      assert.equal(await eyepiece.isVisible(), true);
+      assert.equal(await room.isVisible(), true);
     }
     await page.keyboard.press('Escape');
-    assert.equal(await eyepiece.isVisible(), false);
-    assert.equal(await telescope.evaluate(element => element === document.activeElement), true);
+    assert.equal(await room.isVisible(), false);
+    assert.equal(await entry.evaluate(element => element === document.activeElement), true);
     await page.waitForURL(url => !url.searchParams.has('room'));
     if (scope === 'web') {
       await page.goForward();
-      await eyepiece.waitFor();
+      await room.waitFor();
       await page.goBack();
-      await eyepiece.waitFor({ state: 'hidden' });
+      await room.waitFor({ state: 'hidden' });
     }
   }
-  await page.locator('[data-filter="data"]').click();
-  assert.equal(await page.locator('#project-grid > .project-card').count(), 2);
-  await eyepiece.waitFor();
-  assert.equal(await page.locator('#scope-summary li').count(), 4);
-  await page.locator('#close-sky').click();
+  await page.locator('[data-room="data"]').click();
+  await room.waitFor();
+  assert.equal(await room.locator('.project-card').count(), 2);
+  await page.locator('#close-room').click();
+  await page.waitForURL(url => !url.searchParams.has('room'));
   await page.locator('[data-lang="en"]').click();
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
-  assert.equal(await page.locator('#project-grid > .project-card').count(), 2);
-  assert.equal(await page.locator('[data-filter="data"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#project-grid > .project-card').count(), 5);
   assert.equal(await page.locator('#work-title').textContent(), 'Explore my work by discipline.');
-  await page.locator('[data-filter="all"]').click();
   const layout = await page.locator('#project-grid > .project-card').evaluateAll(cards => cards.map(card => {
     const cardBox = card.getBoundingClientRect();
     const infoBox = card.querySelector('.project-info').getBoundingClientRect();
@@ -132,7 +129,7 @@ try {
   assert.equal(await lastMilestone.getAttribute('aria-current'), 'step');
   assert.deepEqual(errors, []);
   assert.deepEqual(broken, []);
-  const report = { passed: true, viewports: results, assertions: ['locale switching and persistence', 'isolated constellations in the fullscreen eyepiece', 'category filtering across locales', 'project dialog and Escape/focus restore', 'mobile navigation and Escape', 'email clipboard', 'reduced motion', 'no broken assets or browser errors'], errors, broken };
+  const report = { passed: true, viewports: results, assertions: ['locale switching and persistence', 'door transitions, discipline rooms, and browser history', 'category filtering across locales', 'project dialog and Escape/focus restore', 'mobile navigation and Escape', 'email clipboard', 'reduced motion', 'no broken assets or browser errors'], errors, broken };
   await writeFile('test-results/browser-report.json', JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
 } finally { await browser.close(); }
