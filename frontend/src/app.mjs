@@ -42,6 +42,11 @@ function renderProjects() {
     return;
   }
   const selected = filterProjects(projects, category);
+  renderProjectCards(grid, selected);
+  $('#project-count').textContent = `${selected.length} ${text('projectCount')}`;
+}
+
+function renderProjectCards(grid, selected) {
   grid.innerHTML = selected.map(project => `
     <article class="project-card" data-project="${escape(project.id)}">
       <button type="button" class="project-cover ${project.visual ? `area-visual ${project.visual === 'travel' ? 'travel-visual' : ''}` : ''}" data-open="${escape(project.id)}" aria-label="${escape(text('details'))}: ${escape(project.title[language])}">${visual(project)}</button>
@@ -56,7 +61,6 @@ function renderProjects() {
   Array.from(grid.children).forEach((card, index) => {
     card.style.setProperty('--card-index', index);
   });
-  $('#project-count').textContent = `${selected.length} ${text('projectCount')}`;
 }
 
 function setLanguage(next) {
@@ -165,10 +169,13 @@ const skyStars = [
 
 const dome = $('#constellation-dome');
 const sky = $('#constellation-sky');
+const roomProjects = $('#scope-projects');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function renderSky() {
   const scope = scopes[category];
   dome.dataset.scope = category;
+  renderProjectCards(roomProjects, scope.ongoing ? [] : filterProjects(projects, category));
   $('#scope-summary').innerHTML = `
     <h2 id="scope-title">${escape(text(scope.titleKey))}</h2>
     <p class="scope-tagline">${escape(text(scope.tagKey))}</p>
@@ -220,14 +227,47 @@ function selectDiscipline(next) {
   renderProjects();
 }
 
-$$('[data-filter]').forEach(button => button.addEventListener('click', () => {
-  if (!projects) return;
+async function openRoom(button, { animate = true, updateURL = true } = {}) {
+  if (!projects || $('.door-flight') || dome.open) return;
   selectDiscipline(button.dataset.filter);
   if (category === 'all') return;
   renderSky();
+  if (animate && !reducedMotion.matches) {
+    const portal = button.querySelector('.telescope-portal');
+    const flight = document.createElement('div');
+    flight.className = 'door-flight';
+    flight.setAttribute('aria-hidden', 'true');
+    flight.dataset.tone = button.dataset.tone;
+    const door = portal.cloneNode(true);
+    const { left, top, width, height } = portal.getBoundingClientRect();
+    door.style.width = `${width}px`;
+    door.style.height = `${height}px`;
+    door.style.left = `${left}px`;
+    door.style.top = `${top}px`;
+    flight.append(door);
+    document.body.append(flight);
+    const x = innerWidth / 2 - left - width / 2;
+    const y = innerHeight / 2 - top - height / 2;
+    const scale = Math.max(innerWidth / width, innerHeight / height) * 1.22;
+    try {
+      await door.animate([
+        { transform: 'none' },
+        { transform: `translate(${x}px, ${y}px) scale(${scale})` },
+      ], { duration: 660, fill: 'forwards', easing: 'cubic-bezier(.56,.02,.22,1)' }).finished;
+    } finally {
+      flight.remove();
+    }
+  }
+  if (updateURL) {
+    const url = new URL(location.href);
+    url.searchParams.set('room', category);
+    history.pushState({ ...history.state, openedRoom: true }, '', url);
+  }
   dome.scrollTop = 0;
   dome.showModal();
-}));
+}
+
+$$('[data-filter]').forEach(button => button.addEventListener('click', () => openRoom(button)));
 
 sky.addEventListener('click', event => {
   const star = event.target.closest('[data-open]');
@@ -236,7 +276,16 @@ sky.addEventListener('click', event => {
 
 $('#close-sky').addEventListener('click', () => dome.close());
 dome.addEventListener('close', () => {
+  roomProjects.replaceChildren();
   $('.telescope-card[aria-pressed=true]')?.focus({ preventScroll: true });
+  const url = new URL(location.href);
+  if (!url.searchParams.has('room')) return;
+  if (history.state?.openedRoom) {
+    history.back();
+  } else {
+    url.searchParams.delete('room');
+    history.replaceState(null, '', url);
+  }
 });
 
 const certs = {
@@ -258,10 +307,10 @@ function showCertificate(id) {
   dialog.showModal();
 }
 
-$('#project-grid').addEventListener('click', event => {
+[$('#project-grid'), roomProjects].forEach(grid => grid.addEventListener('click', event => {
   const trigger = event.target.closest('[data-open]');
   if (trigger) showProject(trigger.dataset.open);
-});
+}));
 document.addEventListener('click', event => {
   const trigger = event.target.closest('[data-cert]');
   if (trigger) showCertificate(trigger.dataset.cert);
@@ -301,7 +350,42 @@ const syncHeader = () => header.classList.toggle('scrolled', window.scrollY > 12
 window.addEventListener('scroll', syncHeader, { passive: true });
 syncHeader();
 
-window.addEventListener('popstate', () => { if (copy) setLanguage(resolveLanguage(location.search, language)); });
+const timeline = $$('.story-timeline li');
+const storyYear = $('.story-year');
+const storyPeriod = $('.story-period');
+let currentMilestone = timeline[0];
+let storyFrame;
+function syncStory() {
+  storyFrame = undefined;
+  const next = timeline.findLast(item => item.getBoundingClientRect().top <= innerHeight * .53) ?? timeline[0];
+  if (next === currentMilestone) return;
+  currentMilestone.removeAttribute('aria-current');
+  next.setAttribute('aria-current', 'step');
+  currentMilestone = next;
+  storyYear.textContent = next.dataset.year;
+  storyPeriod.textContent = next.querySelector('time').textContent;
+  if (!reducedMotion.matches) storyYear.animate([
+    { opacity: .35, transform: 'translateY(.14em)' },
+    { opacity: 1, transform: 'translateY(0)' },
+  ], { duration: 280, easing: 'ease-out' });
+}
+function scheduleStory() { storyFrame ??= requestAnimationFrame(syncStory); }
+window.addEventListener('scroll', scheduleStory, { passive: true });
+window.addEventListener('resize', scheduleStory);
+scheduleStory();
+
+function syncRoomFromURL() {
+  const room = new URLSearchParams(location.search).get('room');
+  const button = $$('.telescope-card').find(item => item.dataset.filter === room);
+  if (button) openRoom(button, { animate: false, updateURL: false });
+  else if (dome.open) dome.close();
+}
+window.addEventListener('popstate', () => {
+  if (!copy) return;
+  const requested = resolveLanguage(location.search, language);
+  if (requested !== language) setLanguage(requested);
+  syncRoomFromURL();
+});
 
 try {
   const response = await fetch('./api/portfolio', { signal: AbortSignal.timeout(10000) });
@@ -310,6 +394,7 @@ try {
   if (!payload.copy?.vi || !payload.copy?.en || !Array.isArray(payload.projects)) throw new Error('Invalid portfolio response');
   ({ copy, projects } = payload);
   setLanguage(language);
+  syncRoomFromURL();
 } catch {
   $('#project-count').textContent = '';
   $('#project-grid').innerHTML = '<p role="status">Chưa tải được dự án / Projects could not be loaded. <a class="text-link" href="https://github.com/HquanhocUIT" target="_blank" rel="noopener noreferrer">GitHub</a></p>';

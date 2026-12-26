@@ -17,9 +17,9 @@ page.on('console', message => { if (message.type() === 'error') errors.push(mess
 page.on('response', response => { if (response.status() >= 400) broken.push(`${response.status()} ${response.url()}`); });
 try {
   await page.goto(new URL('/?lang=vi', site).href);
-  await page.locator('.project-card').last().waitFor();
+  await page.locator('#project-grid > .project-card').last().waitFor();
   await page.evaluate(() => document.fonts.ready);
-  assert.equal(await page.locator('.project-card').count(), 5);
+  assert.equal(await page.locator('#project-grid > .project-card').count(), 5);
   assert.equal(await page.getAttribute('html', 'lang'), 'vi');
   assert.match(await page.locator('h1').innerText(), /Hoàng Quân/);
   assert.equal(await page.locator('a[href^="mailto:"]').count(), 1);
@@ -37,14 +37,16 @@ try {
     const telescope = page.locator(`[data-filter="${scope}"]`);
     await telescope.focus();
     await page.keyboard.press('Enter');
+    await eyepiece.waitFor();
     assert.equal(await eyepiece.getAttribute('data-scope'), scope);
+    assert.equal(new URL(page.url()).searchParams.get('room'), scope);
     const bounds = await eyepiece.boundingBox();
     assert.equal(bounds.width, page.viewportSize().width);
     assert.equal(bounds.height, page.viewportSize().height);
     assert.equal(await eyepiece.locator('.star-marker').count(), 4);
-    assert.deepEqual(await eyepiece.locator('[data-open]').evaluateAll(stars => stars.map(star => star.dataset.open)), expectedProjects);
+    assert.deepEqual(await eyepiece.locator('#constellation-sky [data-open]').evaluateAll(stars => stars.map(star => star.dataset.open)), expectedProjects);
     if (scope === 'web') {
-      await eyepiece.locator('[data-open="area"]').click();
+      await eyepiece.locator('#constellation-sky [data-open="area"]').click();
       assert.equal(await detail.locator('#dialog-title').innerText(), 'Cellaxnet');
       await page.keyboard.press('Escape');
       assert.equal(await detail.isVisible(), false);
@@ -53,18 +55,26 @@ try {
     await page.keyboard.press('Escape');
     assert.equal(await eyepiece.isVisible(), false);
     assert.equal(await telescope.evaluate(element => element === document.activeElement), true);
+    await page.waitForURL(url => !url.searchParams.has('room'));
+    if (scope === 'web') {
+      await page.goForward();
+      await eyepiece.waitFor();
+      await page.goBack();
+      await eyepiece.waitFor({ state: 'hidden' });
+    }
   }
   await page.locator('[data-filter="data"]').click();
-  assert.equal(await page.locator('.project-card').count(), 2);
+  assert.equal(await page.locator('#project-grid > .project-card').count(), 2);
+  await eyepiece.waitFor();
   assert.equal(await page.locator('#scope-summary li').count(), 4);
   await page.locator('#close-sky').click();
   await page.locator('[data-lang="en"]').click();
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
-  assert.equal(await page.locator('.project-card').count(), 2);
+  assert.equal(await page.locator('#project-grid > .project-card').count(), 2);
   assert.equal(await page.locator('[data-filter="data"]').getAttribute('aria-pressed'), 'true');
-  assert.equal(await page.locator('#work-title').textContent(), 'Pick a telescope to explore.');
+  assert.equal(await page.locator('#work-title').textContent(), 'Explore my work by discipline.');
   await page.locator('[data-filter="all"]').click();
-  const layout = await page.locator('.project-card').evaluateAll(cards => cards.map(card => {
+  const layout = await page.locator('#project-grid > .project-card').evaluateAll(cards => cards.map(card => {
     const cardBox = card.getBoundingClientRect();
     const infoBox = card.querySelector('.project-info').getBoundingClientRect();
     return { id: card.dataset.project, fits: infoBox.bottom <= cardBox.bottom + 1 };
@@ -80,7 +90,7 @@ try {
   assert.equal(await detail.evaluate(element => element.open), false);
   assert.equal(await page.evaluate(() => document.activeElement?.dataset.open), 'area');
   await page.reload();
-  await page.locator('.project-card').last().waitFor();
+  await page.locator('#project-grid > .project-card').last().waitFor();
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
   await page.locator('#copy-email').click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'nguyenphanhoangquan123@gmail.com');
@@ -116,6 +126,10 @@ try {
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
   const imageFailures = await page.locator('img').evaluateAll(images => images.filter(image => image.complete && image.naturalWidth === 0).map(image => image.src));
   assert.deepEqual(imageFailures, []);
+  const lastMilestone = page.locator('.story-timeline li').last();
+  await lastMilestone.evaluate(item => item.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('.story-year').textContent === '2024');
+  assert.equal(await lastMilestone.getAttribute('aria-current'), 'step');
   assert.deepEqual(errors, []);
   assert.deepEqual(broken, []);
   const report = { passed: true, viewports: results, assertions: ['locale switching and persistence', 'isolated constellations in the fullscreen eyepiece', 'category filtering across locales', 'project dialog and Escape/focus restore', 'mobile navigation and Escape', 'email clipboard', 'reduced motion', 'no broken assets or browser errors'], errors, broken };
