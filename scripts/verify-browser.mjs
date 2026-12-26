@@ -15,85 +15,83 @@ page.setDefaultTimeout(10000);
 page.on('pageerror', error => errors.push(error.message));
 page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
 page.on('response', response => { if (response.status() >= 400) broken.push(`${response.status()} ${response.url()}`); });
+
 try {
   await page.goto(new URL('/?lang=vi', site).href);
-  await page.locator('#project-grid > .project-card').last().waitFor();
+  await page.locator('#star-nodes [data-star]').last().waitFor();
   await page.evaluate(() => document.fonts.ready);
-  assert.equal(await page.locator('#project-grid > .project-card').count(), 5);
+  await page.evaluate(() => Promise.all([...document.images].filter(img => img.offsetParent !== null).map(img => img.complete ? Promise.resolve() : Promise.race([new Promise(r => { img.onload = r; img.onerror = r; }), new Promise(r => setTimeout(r, 1500))]))));
+  await page.waitForTimeout(600);
+
   assert.equal(await page.getAttribute('html', 'lang'), 'vi');
   assert.match(await page.locator('h1').innerText(), /Hoàng Quân/);
+  assert.match(await page.locator('.hero-role').innerText(), /Business Data Analyst/);
+  assert.equal(await page.locator('#star-nodes [data-star]').count(), 5);
+  assert.equal(await page.locator('#star-nodes [data-star="superstore"]').getAttribute('aria-pressed'), 'true');
+  assert.match(await page.locator('#star-inspector h3').innerText(), /Superstore Retail Analytics/);
   assert.equal(await page.locator('a[href^="mailto:"]').count(), 1);
   await page.screenshot({ path: 'test-results/desktop-vi.png', fullPage: true });
-  console.log('Initial page and screenshot passed.');
-  const room = page.locator('#work-room');
-  const detail = page.locator('#project-dialog');
-  const scopes = {
-    web: ['battery', 'ganh', 'area', 'travel'],
-    data: ['superstore', 'area'],
-    ba: [],
-    ai: [],
-  };
-  for (const [scope, expectedProjects] of Object.entries(scopes)) {
-    const entry = page.locator(`[data-room="${scope}"]`);
-    await entry.focus();
-    await page.keyboard.press('Enter');
-    await room.waitFor();
-    assert.equal(await room.getAttribute('data-discipline'), scope);
-    assert.equal(new URL(page.url()).searchParams.get('room'), scope);
-    const bounds = await room.evaluate(element => ({ width: element.offsetWidth, height: element.offsetHeight }));
-    assert.deepEqual(bounds, page.viewportSize());
-    assert.equal(await room.locator('#room-summary li').count(), 4);
-    assert.deepEqual(await room.locator('.project-card').evaluateAll(cards => cards.map(card => card.dataset.project)), expectedProjects);
-    if (scope === 'web') {
-      await room.locator('.project-links [data-open="area"]').click();
-      assert.equal(await detail.locator('#dialog-title').innerText(), 'Cellaxnet');
-      await page.keyboard.press('Escape');
-      assert.equal(await detail.isVisible(), false);
-      assert.equal(await room.isVisible(), true);
-    }
-    await page.keyboard.press('Escape');
-    assert.equal(await room.isVisible(), false);
-    assert.equal(await entry.evaluate(element => element === document.activeElement), true);
-    await page.waitForURL(url => !url.searchParams.has('room'));
-    if (scope === 'web') {
-      await page.goForward();
-      await room.waitFor();
-      await page.goBack();
-      await room.waitFor({ state: 'hidden' });
-    }
-  }
-  await page.locator('[data-room="data"]').click();
-  await room.waitFor();
-  assert.equal(await room.locator('.project-card').count(), 2);
-  await page.locator('#close-room').click();
-  await page.waitForURL(url => !url.searchParams.has('room'));
+  console.log('Initial desktop VI page and default Superstore star passed.');
+
+  const notebook = page.locator('.notebook');
+  await notebook.click();
+  assert.match(await page.locator('.hero-role').innerText(), /Power BI/);
+  await notebook.click();
+  await notebook.click();
+  assert.match(await page.locator('.hero-role').innerText(), /Business Data Analyst/);
+  const cord = page.locator('.cord');
+  await cord.click();
+  assert.equal(await cord.getAttribute('aria-pressed'), 'true');
+  await cord.press('Enter');
+  assert.equal(await cord.getAttribute('aria-pressed'), 'false');
+
+  await page.locator('.doors [data-room="web"]').click();
+  await page.waitForURL(url => url.hash === '#projects');
+  await page.locator('.door-flight').waitFor({ state: 'detached' });
+  assert.equal(await page.locator('[data-filter="web"]').getAttribute('aria-pressed'), 'true');
+  await page.locator('#star-inspector [data-open]').click();
+  assert.equal(await page.locator('#project-dialog').isVisible(), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#star-nodes [data-star]').count(), 4);
+  await page.locator('#star-nodes [data-star="area"]').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#star-nodes [data-star="area"]').getAttribute('aria-pressed'), 'true');
+  assert.match(await page.locator('#star-inspector h3').innerText(), /Cellaxnet/);
+
+  await page.locator('.filter-pill[data-filter="data"]').click();
+  assert.equal(await page.locator('#star-nodes [data-star]').count(), 2);
+  assert.equal(await page.locator('#star-nodes [data-star="superstore"]').getAttribute('aria-pressed'), 'true');
+
+  await page.locator('.filter-pill[data-filter="ba"]').click();
+  assert.equal(await page.locator('#star-nodes [data-star]').count(), 0);
+  assert.match(await page.locator('#star-inspector').innerText(), /Business Analyst/);
+  assert.match(await page.locator('#star-inspector').innerText(), /UML/);
+
+  await page.locator('.filter-pill[data-filter="ai"]').click();
+  assert.equal(await page.locator('#star-nodes [data-star]').count(), 3);
+  assert.match(await page.locator('#star-inspector').innerText(), /y khoa|medical/i);
+
+  await page.locator('.filter-pill[data-filter="all"]').click();
+  assert.equal(await page.locator('#star-nodes [data-star]').count(), 5);
+  assert.equal(await page.locator('#star-nodes [data-star="superstore"]').getAttribute('aria-pressed'), 'true');
+
   await page.locator('[data-lang="en"]').click();
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
-  assert.equal(await page.locator('#project-grid > .project-card').count(), 5);
-  assert.equal(await page.locator('#work-title').textContent(), 'Explore my work by discipline.');
-  const layout = await page.locator('#project-grid > .project-card').evaluateAll(cards => cards.map(card => {
-    const cardBox = card.getBoundingClientRect();
-    const infoBox = card.querySelector('.project-info').getBoundingClientRect();
-    return { id: card.dataset.project, fits: infoBox.bottom <= cardBox.bottom + 1 };
-  }));
-  assert.ok(layout.every(item => item.fits), JSON.stringify(layout));
-  await page.locator('[data-project="area"] .project-links button').click();
-  assert.equal(await detail.evaluate(element => element.open), true);
-  assert.match(await page.locator('#dialog-title').textContent(), /Cellaxnet/);
-  assert.match(await page.locator('#dialog-content').innerText(), /XGBoost/);
-  await page.screenshot({ path: 'test-results/project-detail-en.png' });
-  await page.keyboard.press('Escape');
-  console.log('Filters, language switch, and project dialog passed.');
-  assert.equal(await detail.evaluate(element => element.open), false);
-  assert.equal(await page.evaluate(() => document.activeElement?.dataset.open), 'area');
+  assert.equal(await page.locator('#work-title').textContent(), 'Project star map.');
+  assert.match(await page.locator('#star-inspector h3').innerText(), /Superstore Retail Analytics/);
+
   await page.reload();
-  await page.locator('#project-grid > .project-card').last().waitFor();
+  await page.locator('#star-nodes [data-star]').last().waitFor();
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
+
   await page.locator('#copy-email').click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'nguyenphanhoangquan123@gmail.com');
   assert.match(await page.locator('#copy-status').innerText(), /copied/);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(450);
   await page.screenshot({ path: 'test-results/desktop-en.png', fullPage: true });
-  console.log('Language persistence and clipboard passed.');
+  console.log('Filters, star selection, language persistence, and clipboard passed.');
+
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const language of ['vi', 'en']) {
@@ -103,6 +101,12 @@ try {
       results.push({ width, language, horizontalOverflow: false });
     }
   }
+
+  await page.setViewportSize({ width: 768, height: 900 });
+  assert.equal(await page.locator('.starmap-workspace').isVisible(), false);
+  assert.equal(await page.locator('#project-grid').isVisible(), true);
+  assert.equal(await page.locator('#project-grid > .project-card').count(), 5);
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('[data-lang="vi"]').click();
   await page.locator('.menu-button').click();
@@ -114,30 +118,54 @@ try {
   assert.equal(await page.locator('.menu-button').getAttribute('aria-expanded'), 'false');
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/mobile-vi.png', fullPage: true });
+
+  const detail = page.locator('#project-dialog');
   await page.locator('[data-project="battery"] .project-cover').click();
   assert.equal(await detail.evaluate(element => element.open), true);
   const dialogBounds = await detail.boundingBox();
   assert.ok(dialogBounds.width <= 390);
   await page.keyboard.press('Escape');
+  assert.equal(await detail.evaluate(element => element.open), false);
+
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
   const imageFailures = await page.locator('img').evaluateAll(images => images.filter(image => image.complete && image.naturalWidth === 0).map(image => image.src));
   assert.deepEqual(imageFailures, []);
+
+  assert.equal(await page.locator('#milestones').evaluate(element => element.nextElementSibling.id), 'about');
   const lastMilestone = page.locator('.story-timeline li').last();
   await lastMilestone.evaluate(item => item.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.waitForFunction(() => document.querySelector('.story-year').textContent === '2024');
   assert.equal(await lastMilestone.getAttribute('aria-current'), 'step');
-  assert.equal(await page.locator('#milestones').evaluate(element => element.nextElementSibling.id), 'about');
+
   for (const [certificate, filename] of [['aisc26', 'cert-aisc26.png'], ['tiktok', 'cert-tiktok.jpg'], ['area303', 'cert-area303.jpg'], ['swin', 'cert-swin-2026.png']]) {
-    await page.locator(`.story-timeline [data-cert="${certificate}"]`).click();
+    const trigger = page.locator(`.story-timeline [data-cert="${certificate}"]`);
+    await trigger.click();
     const image = detail.locator('#dialog-content img');
     assert.equal(await image.getAttribute('src'), `./assets/${filename}`);
     await image.evaluate(element => element.decode());
     await page.keyboard.press('Escape');
+    assert.equal(await trigger.evaluate(el => el === document.activeElement), true);
   }
+
   assert.deepEqual(errors, []);
   assert.deepEqual(broken, []);
-  const report = { passed: true, viewports: results, assertions: ['locale switching and persistence', 'door transitions, discipline rooms, and browser history', 'category filtering across locales', 'project dialog and Escape/focus restore', 'mobile navigation and Escape', 'email clipboard', 'reduced motion', 'no broken assets or browser errors'], errors, broken };
+  const report = {
+    passed: true,
+    viewports: results,
+    assertions: [
+      'hero Business Data Analyst, notebook, light switch, door entrance and project detail',
+      'navy project star map with default Superstore selection',
+      'discipline filtering across web, data, ba (ongoing), and ai',
+      'desktop 2-column star map + inspector & mobile card list priority',
+      'achievements timeline before about & certificate dialog focus restore',
+      'locale switching and persistence across vi/en',
+      'reduced motion & zero horizontal overflow at 320/390/768/1024/1440',
+      'no broken assets or browser errors',
+    ],
+    errors,
+    broken,
+  };
   await writeFile('test-results/browser-report.json', JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
 } finally { await browser.close(); }
