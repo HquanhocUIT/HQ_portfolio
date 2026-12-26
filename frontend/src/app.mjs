@@ -11,8 +11,6 @@ const email = 'nguyenphanhoangquan123@gmail.com';
 let saved;
 try { saved = localStorage.getItem('portfolio-language'); } catch { /* Preferences are optional. */ }
 let language = resolveLanguage(location.search, saved);
-let category = 'all';
-let selectedProjectId = 'superstore';
 let copy;
 let projects;
 let lastDialogTrigger = null;
@@ -31,7 +29,6 @@ const icons = {
   history: '<path d="M3 11a9 9 0 1 1 2 7M1 7l2 5 5-2m4-3v5l3 2"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>',
   cap: '<path d="m1 9 11-5 11 5-11 5Zm4 2v6q7 5 14 0v-6m3-1v7"/>',
-  stars: '<path d="M10 4Q9 12 2 13q7 0 8 9 1-9 8-9-7-1-8-9Zm9-3q0 5-4 5 4 0 4 5 0-5 4-5-4 0-4-5Z"/>',
   code: '<rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 8h20M6 5.5h1m2 6-3 3 3 3m6-6 3 3-3 3"/>',
   bars: '<path d="M2 21h20M4 17v-4h3v4m3 0V8h3v9m3 0V3h3v14"/>',
   flow: '<rect x="8" y="2" width="8" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/>',
@@ -100,200 +97,189 @@ $('.notebook').addEventListener('click', () => {
   updateSheet();
 });
 
-const starCoords = {
-  superstore: { x: 495, y: 315 },
-  area: { x: 300, y: 195 },
-  battery: { x: 195, y: 470 },
-  ganh: { x: 745, y: 175 },
-  travel: { x: 785, y: 475 },
-};
+const gallery = $('#work');
+const stage = $('.door-stage');
+const strip = $('.doors');
+const doors = $$('.doorway');
+const preview = $('.door-preview');
+const room = $('#room');
+const roomList = $('#room-projects');
+const compact = matchMedia('(max-width: 820px)');
+const doorFor = key => doors.find(link => link.dataset.room === key);
+const roomFromURL = () => doorFor(new URLSearchParams(location.search).get('room'))?.dataset.room;
+let currentRoom;
+let highlighted = doors[0];
+let travelling = false;
 
-const edgeCatalog = {
-  all: [['battery', 'area'], ['area', 'superstore'], ['superstore', 'ganh'], ['ganh', 'travel'], ['area', 'ganh'], ['superstore', 'travel']],
-  web: [['battery', 'area'], ['area', 'ganh'], ['ganh', 'travel']],
-  data: [['area', 'superstore']],
-  ai: [['area', 'ganh'], ['ganh', 'travel']],
-};
+function roomURL(key) {
+  const url = new URL(location.href);
+  url.hash = '';
+  url.searchParams.set('room', key);
+  return url;
+}
 
-const baNodes = [
-  { id: 'ba-uml', x: 280, y: 245, label: 'UML Diagrams' },
-  { id: 'ba-flow', x: 500, y: 340, label: 'Use Case · Activity' },
-  { id: 'ba-spec', x: 720, y: 230, label: 'State · Class · Sequence' },
-];
+function skillList(key) {
+  return [1, 2, 3, 4].map(n => `<li>${escape(text(key + 'Skill' + n))}</li>`).join('');
+}
+
+function previewDoor(door) {
+  if (!copy || !door) return;
+  highlighted = door;
+  doors.forEach(item => {
+    item.classList.toggle('selected', item === door);
+    if (item === door) item.setAttribute('aria-describedby', 'preview-skills');
+    else item.removeAttribute('aria-describedby');
+  });
+  const key = door.dataset.room;
+  stage.dataset.preview = key;
+  preview.innerHTML = `<h3>${escape(text(key))}</h3>
+    <p>${escape(text(key + 'Focus'))}</p>
+    <ul id="preview-skills">${skillList(key)}</ul>`;
+  for (const dot of $$('.door-dots button')) {
+    dot.setAttribute('aria-pressed', String(dot.dataset.dot === key));
+  }
+}
+
+function centerDoor(door, behavior = 'instant') {
+  if (!compact.matches || !strip.clientWidth) return;
+  const left = door.offsetLeft + (door.offsetWidth - strip.clientWidth) / 2;
+  strip.scrollTo({ left, behavior });
+}
+
+function clearPreview() {
+  if (!compact.matches) stage.classList.remove('previewing');
+}
+
+for (const door of doors) {
+  const dot = document.createElement('button');
+  dot.type = 'button';
+  dot.dataset.dot = dot.dataset.label = door.dataset.room;
+  dot.setAttribute('aria-label', door.querySelector('.plaque').textContent);
+  dot.addEventListener('click', () => centerDoor(door, reducedMotion.matches ? 'instant' : 'smooth'));
+  $('.door-dots').append(dot);
+
+  function highlight() {
+    if (travelling || !copy) return;
+    if (highlighted !== door) previewDoor(door);
+    if (!compact.matches) stage.classList.add('previewing');
+  }
+  door.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') highlight();
+  });
+  door.addEventListener('pointerleave', clearPreview);
+  door.addEventListener('focus', () => {
+    if (door.matches(':focus-visible')) {
+      highlight();
+      centerDoor(door);
+    }
+  });
+  door.addEventListener('blur', clearPreview);
+}
+strip.addEventListener('scroll', () => {
+  if (!compact.matches || travelling) return;
+  const center = strip.getBoundingClientRect().left + strip.clientWidth / 2;
+  const distance = el => Math.abs(el.getBoundingClientRect().left + el.offsetWidth / 2 - center);
+  const nearest = doors.reduce((a, b) => distance(a) < distance(b) ? a : b);
+  if (nearest !== highlighted) previewDoor(nearest);
+}, { passive: true });
+compact.addEventListener('change', () => {
+  stage.classList.remove('previewing');
+  centerDoor(highlighted);
+});
 
 function visual(project) {
-  if (project.image) return `<img src="./assets/${encodeURIComponent(project.image)}" alt="${escape(text(project.imageKey))}" width="1200" height="750" loading="lazy" decoding="async">`;
+  if (project.image) return `<img src="./assets/${encodeURIComponent(project.image)}" alt="${escape(text(project.imageKey))}" width="1200" height="750" decoding="async">`;
   const symbols = ['weather', 'route', 'news'];
-  return `<span class="area-wordmark">VietJourney</span><span class="visual-label">${escape(text('visualTravel'))}</span><span class="visual-nodes">${['One', 'Two', 'Three'].map((suffix, index) => `<span class="visual-node">${icon(symbols[index])}<span>${escape(text('travelVisual' + suffix))}</span></span>`).join('')}</span>`;
+  return `<span class="travel-visual"><span class="area-wordmark">VietJourney</span><span class="visual-label">${escape(text('visualTravel'))}</span><span class="visual-nodes">${['One', 'Two', 'Three'].map((suffix, index) => `<span class="visual-node">${icon(symbols[index])}<span>${escape(text('travelVisual' + suffix))}</span></span>`).join('')}</span></span>`;
 }
 
-function renderStatusCard({ title, badge, description, skills, showScrumLink = false }) {
-  return `<article class="status-panel">
-    <div class="status-panel-head">
-      <span class="eyebrow">${escape(text('ongoingStatusLabel'))}</span>
-      <span class="ongoing-pill">${escape(badge)}</span>
+function projectPanel(project) {
+  const id = escape(project.id);
+  const title = escape(project.title[language]);
+  return `<article class="project-panel" data-project="${id}"><div class="panel-inner">
+    <div class="panel-copy">
+      <div class="panel-meta">${escape(project.categoryLabel[language])}${project.award ? ' · ' + escape(project.award) : ''}</div>
+      <h2>${title}</h2>
+      <p class="panel-role">${escape(project.role[language])}</p>
+      <p>${escape(project.description[language])}</p>
+      <div class="stack">${project.stack.map(item => `<span>${escape(item)}</span>`).join('')}</div>
+      <div class="panel-links">
+        <button type="button" class="button primary" data-open="${id}">${escape(text('details'))} ${icon('right')}</button>
+        ${project.demo ? `<a href="${safeURL(project.demo)}" target="_blank" rel="noopener noreferrer">${escape(text('website'))} ↗</a>` : ''}
+        <a href="${safeURL(project.source)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
     </div>
-    <h3>${escape(title)}</h3>
-    <p>${escape(description)}</p>
-    <div class="status-skills">
-      <span class="eyebrow">${escape(text('relatedSkillsLabel'))}</span>
-      <p>${escape(skills)}</p>
+    <button type="button" class="monitor" data-open="${id}" aria-label="${escape(text('details'))} · ${title}">
+      <span class="screen">${visual(project)}</span><span class="stand"></span>
+    </button>
+  </div></article>`;
+}
+
+function ongoingPanel(key) {
+  const ba = key === 'ba';
+  return `<article class="project-panel ongoing-panel"><div class="panel-inner">
+    <div class="panel-copy">
+      <div class="panel-meta">${escape(text('ongoingStatusLabel'))}</div>
+      <h2>${escape(text(ba ? 'baFocus' : 'learningTitle'))}</h2>
+      <p>${escape(text(ba ? 'ongoingBaText' : 'ongoingAiNote'))}</p>
+      <p class="panel-role">${escape(text(ba ? 'baSkills' : 'aiSkills'))}</p>
+      ${ba ? `<button type="button" class="button secondary" data-cert="scrum" aria-haspopup="dialog">${escape(text('certScrumTitle'))} ↗</button>` : ''}
     </div>
-    ${showScrumLink ? `<button type="button" class="button secondary status-cert-btn" data-cert="scrum">${escape(text('certScrumTitle'))} (${escape(text('certScrumBadge'))})</button>` : ''}
-  </article>`;
+    <div class="skill-sheet">
+      ${icon(ba ? 'flow' : 'bars')}
+      <h3>${escape(text(key))}</h3>
+      <ul>${skillList(key)}</ul>
+    </div>
+  </div></article>`;
 }
 
-function renderInspector(animate = false) {
-  const inspector = $('#star-inspector');
-  if (!inspector || !copy) return;
-
-  if (category === 'ba') {
-    inspector.innerHTML = renderStatusCard({
-      title: text('ongoingBaTitle'),
-      badge: text('ongoingBadge'),
-      description: text('ongoingBaText'),
-      skills: text('baSkills'),
-      showScrumLink: true,
-    });
-  } else {
-    const visible = filterProjects(projects, category);
-    const project = visible.find(item => item.id === selectedProjectId) || visible[0];
-    if (!project) return;
-    selectedProjectId = project.id;
-    inspector.innerHTML = `<article class="inspector-card">
-      <div class="inspector-media ${project.visual ? 'area-visual travel-visual' : ''}">
-        ${project.image ? `<img src="./assets/${encodeURIComponent(project.image)}" alt="${escape(text(project.imageKey))}" width="1200" height="750" decoding="async">` : visual(project)}
-      </div>
-      <div class="inspector-body">
-        <div class="project-meta">
-          <span class="project-category">${escape(project.categoryLabel[language])}</span>
-          ${project.award ? `<span class="award-pill">${escape(project.award)}</span>` : ''}
-        </div>
-        <h3>${escape(project.title[language])}</h3>
-        <p class="inspector-desc">${escape(project.description[language])}</p>
-        <div class="stack">${project.stack.map(item => `<span>${escape(item)}</span>`).join('')}</div>
-        <div class="inspector-links">
-          <button class="button primary" type="button" data-open="${escape(project.id)}">${escape(text('details'))} ${icon('right')}</button>
-          <a class="text-link" href="${safeURL(project.source)}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span></a>
-          ${project.demo ? `<a class="button secondary" href="${safeURL(project.demo)}" target="_blank" rel="noopener noreferrer">${escape(text('website'))} <span aria-hidden="true">&#8599;</span></a>` : ''}
-          ${project.evidence ? `<a class="text-link" href="${safeURL(project.evidence)}" target="_blank" rel="noopener noreferrer">${escape(text('evidence'))} <span aria-hidden="true">&#8599;</span></a>` : ''}
-        </div>
-        ${category === 'ai' ? `<div class="inspector-note"><strong>${escape(text('ongoingBadge'))}:</strong> ${escape(text('ongoingAiNote'))} <span class="note-skills">${escape(text('aiSkills'))}</span></div>` : ''}
-      </div>
-    </article>`;
-  }
-
-  if (animate && !reducedMotion.matches) {
-    inspector.firstElementChild?.animate([
-      { opacity: 0, transform: 'translateY(8px)' },
-      { opacity: 1, transform: 'translateY(0)' },
-    ], { duration: 280, easing: 'cubic-bezier(.22,.82,.28,1)' });
-  }
+function renderRoom() {
+  if (!currentRoom) return;
+  document.title = text(currentRoom) + ' — ' + text('title');
+  $('#room-title').textContent = text(currentRoom);
+  $('#room-intro').textContent = text(currentRoom + 'Intro');
+  const panels = filterProjects(projects, currentRoom).map(projectPanel);
+  if (currentRoom === 'ba' || currentRoom === 'ai') panels.push(ongoingPanel(currentRoom));
+  roomList.innerHTML = panels.join('');
+  updatePanels();
 }
 
-function renderStarMap(animateLines = false) {
-  const edgeLayer = $('#constellation-edges');
-  const nodeLayer = $('#star-nodes');
-  const mapStatus = $('#map-status');
-  if (!edgeLayer || !nodeLayer || !copy) return;
-
-  if (category === 'ba') {
-    edgeLayer.innerHTML = [
-      [baNodes[0], baNodes[1]],
-      [baNodes[1], baNodes[2]],
-    ].map(([a, b]) => `<line class="constellation-edge is-ongoing-edge" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`).join('');
-
-    nodeLayer.innerHTML = baNodes.map(node => `
-      <span class="star-node-static" data-pos="${node.id}">
-        <span class="star-glyph is-ongoing" aria-hidden="true"></span>
-        <span class="star-label">${escape(node.label)}</span>
-      </span>`).join('');
-    mapStatus.textContent = text('ongoingBadge');
-  } else {
-    const visible = filterProjects(projects, category);
-    if (!visible.some(item => item.id === selectedProjectId)) {
-      selectedProjectId = (category === 'all' || category === 'data') && visible.some(item => item.id === 'superstore')
-        ? 'superstore'
-        : visible[0]?.id;
-    }
-    const visibleIds = new Set(visible.map(item => item.id));
-    const edges = (edgeCatalog[category] || []).filter(([a, b]) => visibleIds.has(a) && visibleIds.has(b));
-
-    edgeLayer.innerHTML = edges.map(([a, b]) => {
-      const p1 = starCoords[a];
-      const p2 = starCoords[b];
-      const isLit = a === selectedProjectId || b === selectedProjectId;
-      return `<line class="constellation-edge ${isLit ? 'is-lit' : ''}" data-edge="${a}-${b}" x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"/>`;
-    }).join('');
-
-    nodeLayer.innerHTML = visible.map(project => {
-      const active = project.id === selectedProjectId;
-      return `<button type="button" class="star-point ${active ? 'is-active' : ''}" data-star="${escape(project.id)}" aria-pressed="${active}">
-        <span class="star-glyph" aria-hidden="true"></span>
-        <span class="star-label">${escape(project.title[language])}</span>
-      </button>`;
-    }).join('');
-
-    mapStatus.textContent = category === 'ai' ? text('ongoingAiNote') : `${visible.length} ${text('projectCount')}`;
-  }
-
-  if (animateLines && !reducedMotion.matches) {
-    edgeLayer.querySelectorAll('line').forEach((line, index) => {
-      const x1 = Number(line.getAttribute('x1'));
-      const y1 = Number(line.getAttribute('y1'));
-      const x2 = Number(line.getAttribute('x2'));
-      const y2 = Number(line.getAttribute('y2'));
-      const length = Math.ceil(Math.hypot(x2 - x1, y2 - y1));
-      line.setAttribute('stroke-dasharray', String(length));
-      line.animate([
-        { strokeDashoffset: length, opacity: 0.25 },
-        { strokeDashoffset: 0, opacity: 1 },
-      ], { duration: 420, delay: index * 35, fill: 'both', easing: 'cubic-bezier(.22,.82,.28,1)' });
-    });
-  }
+function updatePanels() {
+  if (!currentRoom) return;
+  const cards = [...roomList.children];
+  const bounds = cards.map(card => card.getBoundingClientRect());
+  const availableHeight = innerHeight - header.offsetHeight - 36;
+  cards.forEach((card, i) => {
+    const rect = bounds[i];
+    const sticky = !reducedMotion.matches && rect.height < availableHeight;
+    card.classList.toggle('pinned', sticky);
+    const overlap = sticky && bounds[i+1] ? Math.max(0, Math.min(1, (rect.bottom - bounds[i+1].top) / rect.height)) : 0;
+    card.style.setProperty('--overlap', overlap);
+  });
 }
 
-function renderMobileProjects() {
-  const grid = $('#project-grid');
-  if (!grid || !copy) return;
-
-  if (category === 'ba') {
-    grid.innerHTML = renderStatusCard({
-      title: text('ongoingBaTitle'),
-      badge: text('ongoingBadge'),
-      description: text('ongoingBaText'),
-      skills: text('baSkills'),
-      showScrumLink: true,
-    });
-    $('#project-count').textContent = text('ongoingBadge');
-    return;
+// Bring a covered project back into view when tabbing through the stack.
+roomList.addEventListener('focusin', event => {
+  if (!event.target.matches(':focus-visible')) return;
+  const card = event.target.closest('.project-panel');
+  const next = card?.nextElementSibling;
+  if (next && next.getBoundingClientRect().top < event.target.getBoundingClientRect().bottom) {
+    card.classList.remove('pinned');
+    card.scrollIntoView({ block: 'start', behavior: 'instant' });
+    schedulePanels();
   }
+});
 
-  const selected = filterProjects(projects, category);
-  grid.innerHTML = selected.map(project => `
-    <article class="project-card" data-project="${escape(project.id)}">
-      <button type="button" class="project-cover ${project.visual ? `area-visual ${project.visual === 'travel' ? 'travel-visual' : ''}` : ''}" data-open="${escape(project.id)}" aria-label="${escape(text('details'))}: ${escape(project.title[language])}">${visual(project)}</button>
-      <div class="project-info">
-        <div class="project-meta"><span class="project-category">${escape(project.categoryLabel[language])}</span>${project.award ? `<span class="award-pill">${escape(project.award)}</span>` : ''}</div>
-        <h3>${escape(project.title[language])}</h3>
-        <p>${escape(project.description[language])}</p>
-        <span class="project-role">${escape(project.role[language])}</span>
-        <div class="stack">${project.stack.map(item => `<span>${escape(item)}</span>`).join('')}</div>
-        <div class="project-links">
-          <button type="button" data-open="${escape(project.id)}">${escape(text('details'))}</button>
-          <a href="${safeURL(project.source)}" target="_blank" rel="noopener noreferrer">GitHub</a>
-          ${project.demo ? `<a href="${safeURL(project.demo)}" target="_blank" rel="noopener noreferrer">${escape(text('website'))}</a>` : ''}
-        </div>
-      </div>
-    </article>`).join('') + (category === 'ai' ? renderStatusCard({
-      title: text('ai'),
-      badge: text('ongoingBadge'),
-      description: text('ongoingAiNote'),
-      skills: text('aiSkills'),
-    }) : '');
-
-  $('#project-count').textContent = `${selected.length} ${text('projectCount')}`;
+let panelFrame;
+function schedulePanels() {
+  if (currentRoom && !panelFrame) panelFrame = requestAnimationFrame(() => {
+    panelFrame = null;
+    updatePanels();
+  });
 }
+window.addEventListener('scroll', schedulePanels, { passive: true });
+window.addEventListener('resize', schedulePanels);
+reducedMotion.addEventListener('change', schedulePanels);
 
 function setLanguage(next) {
   language = next;
@@ -309,9 +295,9 @@ function setLanguage(next) {
   $('#copy-status').textContent = '';
   try { localStorage.setItem('portfolio-language', language); } catch { /* Page remains usable without storage. */ }
   updateSheet();
-  renderStarMap(false);
-  renderInspector(false);
-  renderMobileProjects();
+  previewDoor(highlighted);
+  for (const link of $$('.doorway, [data-switch]')) link.href = roomURL(link.dataset.room || link.dataset.switch);
+  renderRoom();
 }
 
 function showProject(id, trigger = null) {
@@ -363,72 +349,145 @@ $$('[data-lang]').forEach(button => {
   });
 });
 
-function selectFilter(next) {
-  if (!projects) return;
-  if (next === category) return;
-  category = next;
-  if (category === 'all' || category === 'data') selectedProjectId = 'superstore';
-  $$('[data-filter]').forEach(filter => filter.setAttribute('aria-pressed', String(filter.dataset.filter === category)));
-  renderStarMap(true);
-  renderInspector(true);
-  renderMobileProjects();
+// Zoom the whole gallery into the open part of the arch so the other doors
+// and the wall keep their relative positions during both directions of travel.
+const veil = $('.door-veil');
+async function animateDoor(door, reverse) {
+  const box = door.getBoundingClientRect();
+  const wall = gallery.getBoundingClientRect();
+  const x = box.left + box.width * .695;
+  const y = box.top + box.height * .55;
+  const zoom = Math.max(innerWidth / (box.width * .405), innerHeight / (box.height * .64));
+  const end = 'translate(' + (innerWidth / 2 - x) + 'px,' + (innerHeight / 2 - y) + 'px) scale(' + zoom + ')';
+  gallery.style.transformOrigin = (x - wall.left) + 'px ' + (y - wall.top) + 'px';
+  door.classList.add('opening');
+  const timing = { duration: reverse ? 1170 : 1540, fill: 'both', direction: reverse ? 'reverse' : 'normal' };
+  const leaf = door.querySelector('.door-leaf');
+  const animations = [
+    leaf.animate([
+      { transform: reverse ? 'rotateY(0)' : getComputedStyle(leaf).transform, easing: 'cubic-bezier(.15,.7,.23,1)' },
+      { transform: 'rotateY(66deg)', offset: .46 }, { transform: 'rotateY(66deg)' },
+    ], timing),
+    gallery.animate([
+      { transform: 'none' },
+      { transform: 'none', offset: .36, easing: 'cubic-bezier(.61,.01,.73,.26)' },
+      { transform: end },
+    ], timing),
+    veil.animate([{ opacity: 0 }, { opacity: 0, offset: .88 }, { opacity: 1 }], timing),
+  ];
+  await Promise.allSettled(animations.map(animation => animation.finished));
+  animations.forEach(animation => animation.cancel());
+  door.classList.remove('opening');
+  gallery.style.transformOrigin = '';
 }
 
-$$('[data-filter]').forEach(button => button.addEventListener('click', () => selectFilter(button.dataset.filter)));
-$$('.gallery a').forEach(link => link.addEventListener('click', event => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  selectFilter(link.dataset.room || 'all');
-  if (!link.dataset.room || reducedMotion.matches) return;
-  event.preventDefault();
-  link.classList.add('opening');
-  const bounds = link.getBoundingClientRect();
-  const zoom = Math.max(innerWidth / bounds.width, innerHeight / bounds.height) * 1.35;
-  const flight = link.cloneNode(true);
-  flight.setAttribute('inert', '');
-  flight.setAttribute('aria-hidden', 'true');
-  flight.classList.add('door-flight');
-  Object.assign(flight.style, {
-    width: bounds.width + 'px', height: bounds.height + 'px',
-    top: bounds.y + 'px', left: bounds.x + 'px',
-  });
-  document.body.append(flight);
-  const dx = innerWidth / 2 - bounds.x - bounds.width / 2;
-  const dy = innerHeight / 2 - bounds.y - bounds.height / 2;
-  const end = 'translate(' + dx + 'px,' + dy + 'px) scale(' + zoom + ')';
-  const travel = flight.animate([
-    { transform: 'none' }, { transform: 'none', offset: .17 },
-    { transform: end, opacity: 1, offset: .74 }, { transform: end, opacity: 0 }
-  ], { duration: 880, easing: 'ease-in-out', fill: 'both' });
-  setTimeout(() => {
-    history.pushState(null, '', '#projects');
-    $('#projects').focus({ preventScroll: true });
-    $('#projects').scrollIntoView({ behavior: 'instant' });
-  }, 535);
-  travel.onfinish = () => {
-    flight.remove();
-    link.classList.remove('opening');
-  };
-}));
+function displayRoom(key) {
+  currentRoom = key;
+  document.body.classList.toggle('in-room', !!key);
+  room.hidden = !key;
+  document.title = text('title');
+  if (key) renderRoom();
+  else roomList.replaceChildren();
+  syncHeader();
+  scheduleStory();
+}
 
-$('#star-nodes')?.addEventListener('click', event => {
-  const star = event.target.closest('[data-star]');
-  if (!star || !projects) return;
-  const id = star.dataset.star;
-  if (id === selectedProjectId) return;
-  selectedProjectId = id;
-  $$('#star-nodes [data-star]').forEach(node => {
-    const active = node.dataset.star === selectedProjectId;
-    node.classList.toggle('is-active', active);
-    node.setAttribute('aria-pressed', String(active));
-  });
-  $$('#constellation-edges line').forEach(line => {
-    const pair = (line.dataset.edge || '').split('-');
-    line.classList.toggle('is-lit', pair.includes(selectedProjectId));
-  });
-  renderInspector(true);
+async function navigate(key, { push = false, home = false, animate = true } = {}) {
+  if (travelling || !copy || key === currentRoom) return;
+  if (dialog.open) dialog.close();
+  closeMenu();
+  stage.classList.remove('previewing');
+  const door = doorFor(key || currentRoom);
+  const entering = !currentRoom && !!key;
+  const returning = !key && !home;
+  const motion = animate && !reducedMotion.matches;
+  travelling = true;
+  document.documentElement.classList.add('travelling');
+  try {
+    if (entering) {
+      centerDoor(door);
+      if (motion) await animateDoor(door, false);
+    }
+    if (returning && motion) await veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 230 }).finished;
+    if (push) {
+      if (entering) {
+        const back = new URL(location.href);
+        back.hash = 'work';
+        history.replaceState(history.state, '', back);
+        history.pushState({ fromDoors: true }, '', roomURL(key));
+      } else {
+        // Switching disciplines stays within the same gallery visit.
+        history.replaceState(history.state, '', roomURL(key));
+      }
+    }
+    displayRoom(key);
+    if (returning) {
+      previewDoor(door);
+      gallery.scrollIntoView({ block: 'start', behavior: 'instant' });
+      centerDoor(door);
+      if (motion) await animateDoor(door, true);
+      door.focus({ preventScroll: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (key) {
+        $('#room-title').focus({ preventScroll: true });
+        if (motion) {
+          veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 330 });
+          room.animate([{ transform: 'translateY(42px)' }, { transform: 'none' }],
+            { duration: 570, easing: 'cubic-bezier(.2,.8,.24,1)' });
+        }
+      }
+    }
+  } finally {
+    travelling = false;
+    document.documentElement.classList.remove('travelling');
+    if (returning) centerDoor(door);
+    syncHeader();
+    schedulePanels();
+    // Back/forward may have been pressed mid-animation.
+    if (roomFromURL() !== currentRoom) navigate(roomFromURL(), { animate: false });
+  }
+}
+
+function backToDoors() {
+  if (travelling || !currentRoom) return;
+  if (history.state?.fromDoors) {
+    history.back();
+  } else {
+    const url = new URL(location.href);
+    url.searchParams.delete('room');
+    url.hash = 'work';
+    history.replaceState(null, '', url);
+    navigate(undefined);
+  }
+}
+
+document.addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !copy) return;
+  const link = event.target.closest('a');
+  if (!link) return;
+  const key = link.dataset.room || link.dataset.switch;
+  if (key) {
+    event.preventDefault();
+    if (currentRoom === key) window.scrollTo({ top: 0 });
+    else navigate(key, { push: true });
+  } else if (currentRoom && link.matches('[href="#contact"], .return-top, .footer-logo, .back-top')) {
+    event.preventDefault();
+    $(link.hash).scrollIntoView();
+  } else if (currentRoom && link.matches('.room-back')) {
+    event.preventDefault();
+    backToDoors();
+  } else if (currentRoom && link.matches('.brand, #navigation [href="#top"]')) {
+    event.preventDefault();
+    const url = new URL(location.href);
+    url.searchParams.delete('room');
+    url.hash = 'top';
+    history.pushState(null, '', url);
+    navigate(undefined, { home: true });
+  }
 });
 
-$('#projects').addEventListener('click', event => {
+roomList.addEventListener('click', event => {
   const trigger = event.target.closest('[data-open]');
   if (trigger) showProject(trigger.dataset.open, trigger);
 });
@@ -458,7 +517,10 @@ menu.addEventListener('click', () => {
 });
 $$('#navigation a').forEach(link => link.addEventListener('click', closeMenu));
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { closeMenu(); menu.focus(); }
+  if (event.key !== 'Escape' || dialog.open) return;
+  if (menu.getAttribute('aria-expanded') === 'true') { closeMenu(); menu.focus(); }
+  else if (currentRoom) backToDoors();
+  else clearPreview();
 });
 document.addEventListener('click', event => { if (!event.target.closest('.nav-wrap')) closeMenu(); });
 
@@ -474,10 +536,12 @@ $('#copy-email').addEventListener('click', async () => {
 
 const header = $('.site-header');
 const navLinks = $$('#navigation a');
-const sections = navLinks.map(link => $(link.hash));
+const sections = navLinks.map(link => link.hash ? $(link.hash) : null);
 function syncHeader() {
   header.classList.toggle('scrolled', window.scrollY > 12);
-  const active = sections.findLastIndex(section => section.getBoundingClientRect().top <= innerHeight * .36);
+  const active = currentRoom && $('#contact').getBoundingClientRect().top > innerHeight * .36
+    ? navLinks.findIndex(link => link.dataset.switch === currentRoom)
+    : sections.findLastIndex(section => section && section.getBoundingClientRect().top <= innerHeight * .36);
   navLinks.forEach((link, i) => {
     if (active === i) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
@@ -496,6 +560,7 @@ let currentMilestone = timeline[0];
 let storyFrame;
 function syncStory() {
   storyFrame = undefined;
+  if (currentRoom) return;
   const bounds = line.getBoundingClientRect();
   const offset = Math.max(0, Math.min(bounds.height, innerHeight * .5 - bounds.top));
   if (!reducedMotion.matches && bounds.bottom > 0 && bounds.top < innerHeight) {
@@ -535,22 +600,28 @@ scheduleStory();
 
 window.addEventListener('popstate', () => {
   if (!copy) return;
-  const requested = resolveLanguage(location.search, language);
-  if (requested !== language) setLanguage(requested);
+  const key = roomFromURL();
+  if (key !== currentRoom) {
+    const url = new URL(location.href);
+    if (url.searchParams.has('lang')) url.searchParams.set('lang', language);
+    history.replaceState(history.state, '', url);
+    navigate(key, { home: location.hash === '#top' });
+  }
 });
 
 if ('IntersectionObserver' in window && !reducedMotion.matches) {
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (travelling || reducedMotion.matches) continue;
       entry.target.animate([
         { opacity: 0, transform: 'translateY(40px)' },
         { opacity: 1, transform: 'translateY(0)' },
       ], { duration: 690, delay: (entry.target.matches('.doorway, .cert-card') ? [...entry.target.parentElement.children].indexOf(entry.target) % 4 * 70 : 0), fill: 'backwards', easing: 'cubic-bezier(.22,.82,.28,1)' });
-      observer.unobserve(entry.target);
     }
   }, { threshold: 0.12 });
-  $$('.gallery-heading, .doorway, .work-heading, .starmap-frame, .star-inspector, .cert-card, .skill-group, .about-copy, .contact-grid > *').forEach(el => observer.observe(el));
+  $$('.gallery-heading, .doorway, .cert-card, .skill-group, .about-copy, .contact-grid > *').forEach(el => observer.observe(el));
 }
 
 try {
@@ -560,8 +631,13 @@ try {
   if (!payload.copy?.vi || !payload.copy?.en || !Array.isArray(payload.projects)) throw new Error('Invalid portfolio response');
   ({ copy, projects } = payload);
   setLanguage(language);
-  renderStarMap(true);
+  if (roomFromURL()) {
+    displayRoom(roomFromURL());
+    schedulePanels();
+  } else if (location.hash === '#projects') {
+    history.replaceState(null, '', '#work');
+    gallery.scrollIntoView({ behavior: 'instant' });
+  }
 } catch {
-  $('#project-count').textContent = '';
-  $('#project-grid').innerHTML = '<p role="status">Chưa tải được dự án / Projects could not be loaded. <a class="text-link" href="https://github.com/HquanhocUIT" target="_blank" rel="noopener noreferrer">GitHub</a></p>';
+  $('#room-error').hidden = false;
 }

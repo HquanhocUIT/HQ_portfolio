@@ -16,11 +16,17 @@
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-i18n="skip">Đến nội dung chính</a>
+  <a class="room-back" href="#work"><span data-icon="right"></span><span data-i18n="backDoors">Về các cửa</span></a>
   <header class="site-header">
     <div class="container nav-wrap">
       <a class="brand" href="#top" aria-label="Hoàng Quân — Portfolio"><span class="brand-mark">HQ</span><span class="brand-name">Hoàng Quân</span></a>
       <nav id="navigation" aria-label="Main">
-        <a href="#top" data-i18n="home">Trang chủ</a><a href="#work" data-i18n="navWork">Dự án</a><a href="#milestones" data-i18n="navMilestones">Thành tích</a><a href="#about" data-i18n="navAbout">Giới thiệu</a><a href="#contact" data-i18n="navContact">Liên hệ</a>
+        <a href="#top" data-i18n="home">Trang chủ</a><a href="#work" data-i18n="navWork">Dự án</a><a href="#milestones" data-i18n="navMilestones">Thành tích</a><a href="#about" data-i18n="navAbout">Giới thiệu</a>
+        <a href="?room=web" data-switch="web" data-i18n="web">Web Application</a>
+        <a href="?room=data" data-switch="data" data-i18n="data">OLAP &amp; BI</a>
+        <a href="?room=ba" data-switch="ba" data-i18n="ba">Business Analyst</a>
+        <a href="?room=ai" data-switch="ai" data-i18n="ai">AI Engineering</a>
+        <a href="#contact" data-i18n="navContact">Liên hệ</a>
       </nav>
       <div class="nav-actions">
         <time class="local-clock"><span data-icon="clock"></span><span>HCM</span><strong></strong></time>
@@ -35,6 +41,15 @@
   </button>
   <a class="return-top" href="#top" aria-label="Về đầu trang" data-label="backTop"><span data-icon="up"></span></a>
   <main id="main" tabindex="-1">
+    <section id="room" aria-labelledby="room-title" hidden>
+      <div class="container">
+        <div class="room-heading">
+          <h1 id="room-title" tabindex="-1"></h1>
+          <p id="room-intro"></p>
+        </div>
+        <div id="room-projects"></div>
+      </div>
+    </section>
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-copy">
@@ -64,7 +79,7 @@
             <g stroke-width="2.5">
               <path d="M58 82Q55 53 52 50m-7 42L20 72m22 34L9 104"/>
               <path class="ink-stroke" transform="translate(-5 -12) scale(.82)" pathLength="1" d="M13 396c-22 45 27 68 56 52s-12-48-25-17c-11 27 29 68 93 62m-17-13 20 13-21 11"/>
-              <path d="M475 307q0 34-24 38 24 0 25 35 4-34 26-37-24-4-27-36ZM508 288q-1 17-13 20 13 0 14 19 0-17 12-20-12-2-13-19Z" fill="var(--paper)"/>
+
             </g>
           </svg>
           <figure class="portrait">
@@ -81,67 +96,31 @@
 
     <section id="work" class="gallery" aria-labelledby="doors-title">
       <div class="container">
-        <div class="gallery-heading">
-          <div><p class="eyebrow" data-i18n="navWork">Dự án</p><h2 id="doors-title" data-i18n="doors">Chọn một cánh cửa.</h2></div>
-          <a class="text-link" href="#projects"><span data-i18n="viewAll">Tất cả dự án</span><span data-icon="down"></span></a>
-        </div>
-        <div class="doors">
-          <a href="#projects" class="doorway" data-room="web">
-            <span class="door-leaf"><span class="plaque" data-i18n="web">Web Application</span><span class="handle"></span></span>
-          </a>
-          <a href="#projects" class="doorway" data-room="data">
-            <span class="door-leaf"><span class="plaque" data-i18n="data">OLAP &amp; BI</span><span class="handle"></span></span>
-          </a>
-          <a href="#projects" class="doorway" data-room="ba">
-            <span class="door-leaf"><span class="plaque" data-i18n="ba">Business Analyst</span><span class="handle"></span></span>
-          </a>
-          <a href="#projects" class="doorway" data-room="ai">
-            <span class="door-leaf"><span class="plaque" data-i18n="ai">AI Engineering</span><span class="handle"></span></span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section id="projects" class="section work-section" aria-labelledby="work-title" tabindex="-1">
-      <div class="container">
-        <div class="section-heading work-heading">
-          <div>
-            <span data-icon="stars"></span>
-            <h2 id="work-title" data-i18n="workTitle">Bản đồ sao dự án.</h2>
+        <h2 id="doors-title" class="gallery-heading" data-i18n="doors">Chọn một cánh cửa.</h2>
+        <div class="door-stage">
+          <div class="door-preview" aria-hidden="true"></div>
+          <div class="door-dots" role="group" data-label="navWork" aria-label="Dự án"></div>
+          <div class="doors">
+            <a href="?room=web" class="doorway" data-room="web">
+              <span class="door-leaf"><span class="plaque" data-i18n="web">Web Application</span><span class="handle"></span></span>
+              <span class="enter-tip" aria-hidden="true" data-i18n="enter">Nhấn để vào</span>
+            </a>
+            <a href="?room=data" class="doorway" data-room="data">
+              <span class="door-leaf"><span class="plaque" data-i18n="data">OLAP &amp; BI</span><span class="handle"></span></span>
+              <span class="enter-tip" aria-hidden="true" data-i18n="enter">Nhấn để vào</span>
+            </a>
+            <a href="?room=ba" class="doorway" data-room="ba">
+              <span class="door-leaf"><span class="plaque" data-i18n="ba">Business Analyst</span><span class="handle"></span></span>
+              <span class="enter-tip" aria-hidden="true" data-i18n="enter">Nhấn để vào</span>
+            </a>
+            <a href="?room=ai" class="doorway" data-room="ai">
+              <span class="door-leaf"><span class="plaque" data-i18n="ai">AI Engineering</span><span class="handle"></span></span>
+              <span class="enter-tip" aria-hidden="true" data-i18n="enter">Nhấn để vào</span>
+            </a>
           </div>
-          <span id="project-count" class="project-count" role="status" aria-live="polite" aria-atomic="true"></span>
         </div>
-
-        <div class="filter-bar" role="group" data-label="filtersLabel" aria-label="Lọc dự án theo lĩnh vực">
-          <button class="filter-pill" type="button" data-filter="all" aria-pressed="true" data-i18n="all">Tất cả</button>
-          <button class="filter-pill" type="button" data-filter="web" aria-pressed="false" data-i18n="web">Web Application</button>
-          <button class="filter-pill" type="button" data-filter="data" aria-pressed="false" data-i18n="data">OLAP &amp; BI</button>
-          <button class="filter-pill" type="button" data-filter="ba" aria-pressed="false" data-i18n="ba">Business Analyst</button>
-          <button class="filter-pill" type="button" data-filter="ai" aria-pressed="false" data-i18n="ai">AI Engineering</button>
-        </div>
-
-        <div class="starmap-workspace">
-          <div class="starmap-frame">
-            <div class="star-canvas">
-              <svg id="star-lines" class="star-lines" viewBox="0 0 1000 680" preserveAspectRatio="none" aria-hidden="true">
-                <circle cx="500" cy="340" r="290" class="chart-ring"/>
-                <circle cx="500" cy="340" r="185" class="chart-ring"/>
-                <line x1="56" y1="340" x2="944" y2="340" class="chart-axis"/>
-                <line x1="500" y1="36" x2="500" y2="644" class="chart-axis"/>
-                <g id="constellation-edges"></g>
-              </svg>
-              <div id="star-nodes" class="star-nodes" role="group" data-label="starMapLabel" aria-label="Bản đồ sao dự án theo lĩnh vực"></div>
-            </div>
-            <div class="starmap-foot">
-              <span data-i18n="mapCaption">Bấm vào một ngôi sao để xem đóng góp chi tiết</span>
-              <span id="map-status" class="map-status"></span>
-            </div>
-          </div>
-          <aside id="star-inspector" class="star-inspector" aria-live="polite"></aside>
-        </div>
-
-        <div id="project-grid" class="project-grid mobile-project-list"></div>
-        <noscript><p>JavaScript is required for the interactive project map. Explore projects on <a class="text-link" href="https://github.com/HquanhocUIT">GitHub &#8599;</a></p></noscript>
+        <p id="room-error" role="status" hidden>Chưa tải được dự án / Projects could not be loaded. <a class="text-link" href="https://github.com/HquanhocUIT">GitHub &#8599;</a></p>
+        <noscript><a href="https://github.com/HquanhocUIT">GitHub &#8599;</a></noscript>
       </div>
     </section>
 
@@ -296,6 +275,7 @@
   </main>
 
   <footer class="container footer"><a class="footer-logo" href="#top">HQ</a><p>© 2026 Hoàng Quân. <span data-i18n="footer">Được làm với sự tò mò và tinh thần học hỏi.</span></p><a class="back-top" href="#top"><span data-i18n="backTop">Về đầu trang</span><span data-icon="up"></span></a></footer>
+  <div class="door-veil" aria-hidden="true"></div>
   <dialog id="project-dialog" aria-labelledby="dialog-title"><button type="button" class="dialog-close icon-button" aria-label="Đóng chi tiết" data-label="close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><div id="dialog-content"></div></dialog>
 </body>
 </html>
