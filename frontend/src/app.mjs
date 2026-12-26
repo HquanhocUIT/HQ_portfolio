@@ -30,8 +30,18 @@ function visual(project) {
 }
 
 function renderProjects() {
-  const selected = filterProjects(projects, category);
   const grid = $('#project-grid');
+  if (category === 'ba' || category === 'ai') {
+    const isBa = category === 'ba';
+    grid.innerHTML = `<div class="ongoing-panel" data-tone="${isBa ? 'sage' : 'copper'}">
+      <span class="ongoing-badge">${escape(text('ongoingBadge'))}</span>
+      <h3>${escape(text(isBa ? 'ongoingBaTitle' : 'ongoingAiTitle'))}</h3>
+      <p>${escape(text(isBa ? 'ongoingBaText' : 'ongoingAiText'))}</p>
+    </div>`;
+    $('#project-count').textContent = text('ongoingBadge');
+    return;
+  }
+  const selected = filterProjects(projects, category);
   grid.innerHTML = selected.map(project => `
     <article class="project-card" data-project="${escape(project.id)}">
       <button type="button" class="project-cover ${project.visual ? `area-visual ${project.visual === 'travel' ? 'travel-visual' : ''}` : ''}" data-open="${escape(project.id)}" aria-label="${escape(text('details'))}: ${escape(project.title[language])}">${visual(project)}</button>
@@ -62,8 +72,13 @@ function setLanguage(next) {
   $('#navigation').setAttribute('aria-label', text('navLabel'));
   $('.filters').setAttribute('aria-label', text('filtersLabel'));
   $('#copy-status').textContent = '';
+  $$('[data-count-for]').forEach(el => {
+    const scope = el.dataset.countFor;
+    el.textContent = `${filterProjects(projects, scope).length} ${text('projectCount')}`;
+  });
   try { localStorage.setItem('portfolio-language', language); } catch { /* Page remains usable without storage. */ }
   renderProjects();
+  if (category !== 'all') renderSky();
 }
 
 function showProject(id) {
@@ -93,12 +108,181 @@ $$('[data-lang]').forEach(button => {
   });
 });
 
+const scopes = {
+  web: {
+    titleKey: 'web', tagKey: 'webTag', bullets: ['webB1', 'webB2', 'webB3', 'webB4'],
+    center: [165, 175], color: '#7DD3FC',
+    stars: [
+      { x: 105, y: 120, id: 'battery', label: 'Battery Shop' },
+      { x: 215, y: 100, id: 'ganh', label: 'Gánh Mưu Sinh' },
+      { x: 235, y: 215, id: 'area', label: 'Cellaxnet' },
+      { x: 115, y: 245, id: 'travel', label: 'Travel Risk AI' },
+    ],
+    edges: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]],
+  },
+  data: {
+    titleKey: 'data', tagKey: 'dataTag', bullets: ['dataB1', 'dataB2', 'dataB3', 'dataB4'],
+    center: [405, 225], color: '#D8B4FE',
+    stars: [
+      { x: 345, y: 185, id: 'superstore', label: 'Superstore BI' },
+      { x: 405, y: 255, id: 'area', label: 'Cellaxnet' },
+      { x: 465, y: 195, label: 'OLAP Cube' },
+      { x: 430, y: 145, label: 'ETL · SSIS' },
+    ],
+    edges: [[0, 1], [1, 2], [2, 3], [3, 0]],
+  },
+  ba: {
+    titleKey: 'ba', tagKey: 'baTag', bullets: ['baB1', 'baB2', 'baB3', 'baB4'],
+    center: [635, 155], color: '#86EFAC', ongoing: true,
+    stars: [
+      { x: 585, y: 115, label: 'UML' },
+      { x: 675, y: 105, label: 'SRS' },
+      { x: 690, y: 190, label: 'BPMN' },
+      { x: 595, y: 205, label: 'Ongoing' },
+    ],
+    edges: [[0, 1], [1, 2], [2, 3], [3, 0]],
+  },
+  ai: {
+    titleKey: 'ai', tagKey: 'aiTag', bullets: ['aiB1', 'aiB2', 'aiB3', 'aiB4'],
+    center: [850, 220], color: '#FDBA74', ongoing: true,
+    stars: [
+      { x: 790, y: 180, label: 'ML / DL' },
+      { x: 855, y: 145, label: 'FastAPI' },
+      { x: 915, y: 200, label: 'Vision' },
+      { x: 850, y: 270, label: 'Ongoing' },
+    ],
+    edges: [[0, 1], [1, 2], [2, 3], [3, 0], [1, 3]],
+  },
+};
+
+const skyStars = [
+  [48, 42, 1.3, 0.2], [95, 290, 1.1, 1.4], [148, 52, 1.6, 0.8], [260, 48, 1.2, 2.1], [295, 315, 1.5, 0.5],
+  [335, 76, 1.1, 1.9], [390, 46, 1.4, 1.1], [485, 68, 1.7, 2.6], [520, 310, 1.2, 0.4], [555, 58, 1.3, 1.7],
+  [615, 325, 1.5, 2.3], [670, 48, 1.2, 0.9], [735, 95, 1.6, 1.5], [760, 305, 1.3, 2.8], [815, 58, 1.1, 0.6],
+  [905, 72, 1.7, 1.3], [945, 130, 1.2, 2.2], [940, 315, 1.4, 0.3], [52, 200, 1.1, 2.4], [525, 195, 1.4, 1.0],
+  [305, 150, 1.0, 2.7], [735, 245, 1.1, 0.7], [190, 330, 1.3, 1.8], [460, 335, 1.5, 0.1], [895, 340, 1.2, 2.0],
+];
+
+const dome = $('#constellation-dome');
+const sky = $('#constellation-sky');
+
+function renderSky() {
+  if (!sky || !dome || !copy) return;
+  const active = scopes[category];
+  if (!active) {
+    dome.hidden = true;
+    return;
+  }
+  dome.hidden = false;
+  dome.dataset.scope = category;
+  $('#scope-summary').innerHTML = `
+    <div><h3 id="scope-title">${escape(text(active.titleKey))}</h3><p>${escape(text(active.tagKey))}</p></div>
+    <ul>${active.bullets.map(key => `<li>${escape(text(key))}</li>`).join('')}</ul>
+  `;
+  const [rx, ry] = active.center;
+  const existingSvg = sky.querySelector('.sky-svg');
+  if (existingSvg && existingSvg.dataset.lang === language) {
+    existingSvg.dataset.scope = category;
+    sky.querySelector('.sky-reticle')?.setAttribute('transform', `translate(${rx} ${ry})`);
+    sky.querySelectorAll('[data-sky-scope]').forEach(group => {
+      group.classList.toggle('is-active', group.dataset.skyScope === category);
+    });
+    return;
+  }
+
+  const bg = skyStars.map(([x, y, r]) =>
+    `<circle class="sky-twinkle" cx="${x}" cy="${y}" r="${r}"/>`
+  ).join('');
+  const bridges = `<path class="sky-bridge" d="M165 175 L405 225 L635 155 L850 220" />`;
+  const constellations = Object.entries(scopes).map(([key, spec]) => {
+    const isActive = key === category;
+    const lines = spec.edges.map(([a, b]) =>
+      `<line x1="${spec.stars[a].x}" y1="${spec.stars[a].y}" x2="${spec.stars[b].x}" y2="${spec.stars[b].y}" />`
+    ).join('');
+    const nodes = spec.stars.map(star => `
+      <g class="star-node ${star.id ? 'is-project-star' : ''}" ${star.id ? `data-open="${star.id}" role="button" tabindex="0" aria-label="${escape(star.label)}"` : ''}>
+        <circle class="star-halo" cx="${star.x}" cy="${star.y}" r="10" />
+        <circle class="star-core" cx="${star.x}" cy="${star.y}" r="3.8" />
+        <text class="star-label" x="${star.x}" y="${star.y - 12}" text-anchor="middle">${escape(star.label)}</text>
+      </g>`).join('');
+    const titleY = key === 'web' ? 305 : key === 'data' ? 320 : key === 'ba' ? 270 : 325;
+    const subtitle = spec.ongoing ? text('ongoingBadge') : `${filterProjects(projects, key).length} ${text('projectCount')}`;
+    return `<g class="constellation ${isActive ? 'is-active' : ''}" data-sky-scope="${key}" role="button" tabindex="0" aria-label="${escape(text(spec.titleKey))}">
+      <circle cx="${spec.center[0]}" cy="${spec.center[1]}" r="92" fill="transparent" pointer-events="all"/>
+      <g class="constellation-lines">${lines}</g>
+      ${nodes}
+      <text class="constellation-name" x="${spec.center[0]}" y="${titleY}" text-anchor="middle">${escape(text(spec.titleKey))}</text>
+      <text class="constellation-sub" x="${spec.center[0]}" y="${titleY + 18}" text-anchor="middle">${escape(subtitle)}</text>
+    </g>`;
+  }).join('');
+
+  sky.innerHTML = `<svg class="sky-svg" data-scope="${category}" data-lang="${language}" viewBox="0 0 1000 370" role="img" aria-label="${escape(text('skyEyebrow'))}">
+    <defs>
+      <radialGradient id="sky-spot" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#93c5fd" stop-opacity=".22"/><stop offset="65%" stop-color="#93c5fd" stop-opacity=".05"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="500" cy="185" r="320" class="celestial-ring"/><circle cx="500" cy="185" r="210" class="celestial-ring"/><circle cx="500" cy="185" r="105" class="celestial-ring"/>
+    <path class="celestial-axis" d="M40 185H960M500 20V350"/>
+    ${bg}
+    ${bridges}
+    <g class="sky-reticle" transform="translate(${rx} ${ry})">
+      <circle cx="0" cy="0" r="118" fill="url(#sky-spot)"/>
+      <circle class="reticle-outer" cx="0" cy="0" r="88"/>
+      <circle class="reticle-inner" cx="0" cy="0" r="56"/>
+      <path class="reticle-ticks" d="M-98 0h16M82 0h16M0-98v16M0 82v16"/>
+    </g>
+    ${constellations}
+  </svg>`;
+}
+
+function selectDiscipline(next, { scroll = false } = {}) {
+  category = next;
+  $$('[data-filter]').forEach(filter => filter.setAttribute('aria-pressed', String(filter.dataset.filter === category)));
+  renderProjects();
+  renderSky();
+  if (scroll && category !== 'all') {
+    dome?.scrollIntoView({ block: 'nearest' });
+  }
+}
+
 $$('[data-filter]').forEach(button => button.addEventListener('click', () => {
   if (!projects) return;
-  category = button.dataset.filter;
-  $$('[data-filter]').forEach(filter => filter.setAttribute('aria-pressed', String(filter === button)));
-  renderProjects();
+  const next = button.dataset.filter;
+  const isTelescope = button.classList.contains('telescope-card');
+  const resolved = (next !== 'all' && category === next) ? 'all' : next;
+  selectDiscipline(resolved, { scroll: isTelescope });
 }));
+
+if (sky) {
+  sky.addEventListener('click', event => {
+    const projectStar = event.target.closest('[data-open]');
+    if (projectStar) {
+      showProject(projectStar.dataset.open);
+      return;
+    }
+    const group = event.target.closest('[data-sky-scope]');
+    if (group) selectDiscipline(group.dataset.skyScope);
+  });
+  sky.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const projectStar = event.target.closest('[data-open]');
+    if (projectStar) {
+      event.preventDefault();
+      showProject(projectStar.dataset.open);
+      return;
+    }
+    const group = event.target.closest('[data-sky-scope]');
+    if (group) {
+      event.preventDefault();
+      selectDiscipline(group.dataset.skyScope);
+    }
+  });
+}
+
+$('#close-sky')?.addEventListener('click', () => {
+  const selected = $('.telescope-card[aria-pressed=true]');
+  selectDiscipline('all');
+  selected?.focus();
+});
 
 const certs = {
   scrum: { image: 'cert-scrum.jpg', titleKey: 'certScrumTitle', badgeKey: 'certScrumBadge', textKey: 'certScrumText' },

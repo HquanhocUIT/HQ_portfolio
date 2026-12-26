@@ -27,11 +27,13 @@ try {
   console.log('Initial page and screenshot passed.');
   await page.locator('[data-filter="data"]').click();
   assert.equal(await page.locator('.project-card').count(), 2);
+  assert.equal(await page.locator('#constellation-dome').getAttribute('data-scope'), 'data');
+  assert.equal(await page.locator('#scope-summary li').count(), 4);
   await page.locator('[data-lang="en"]').click();
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
   assert.equal(await page.locator('.project-card').count(), 2);
   assert.equal(await page.locator('[data-filter="data"]').getAttribute('aria-pressed'), 'true');
-  assert.match(await page.locator('#work-title').textContent(), /selection/);
+  assert.equal(await page.locator('#work-title').textContent(), 'Pick a telescope to explore.');
   await page.locator('[data-filter="all"]').click();
   const layout = await page.locator('.project-card').evaluateAll(cards => cards.map(card => {
     const cardBox = card.getBoundingClientRect();
