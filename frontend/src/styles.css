@@ -553,6 +553,48 @@ html.travelling { overflow:hidden; }
 .night .story-timeline li[aria-current]::before { box-shadow:0 0 0 7px #3e6299; }
 .night .status-badge { background:var(--wash); }
 
+/* Project screenshots and diagrams */
+.evidence-section { padding-top:clamp(50px,8vw,104px); }
+.evidence-section h2 { margin-bottom:clamp(22px,4vw,44px); font-size:clamp(1.85rem,4vw,3.5rem); }
+.evidence-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(22px,4vw,48px) 24px; }
+.evidence-figure { min-width:0; }
+.evidence-preview {
+  display:grid;
+  position:relative;
+  place-items:center;
+  width:100%;
+  aspect-ratio:16/10;
+  padding:clamp(10px,2vw,22px);
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--surface);
+  overflow:hidden;
+}
+.evidence-preview img { width:100%; height:100%; min-height:0; object-fit:contain; transition:transform .4s var(--ease); }
+.evidence-preview:is(:hover,:focus-visible) img { transform:scale(1.035); }
+.evidence-expand {
+  position:absolute;
+  bottom:12px;
+  right:12px;
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  border:1px solid var(--edge);
+  border-radius:50%;
+  background:var(--paper);
+  color:var(--ink);
+}
+.evidence-figure figcaption { display:grid; gap:4px; padding:13px 2px 0; color:var(--muted); font-size:.9rem; }
+.evidence-figure strong { color:var(--ink); }
+#project-dialog:has(.evidence-dialog) { width:min(1200px,calc(100% - 28px)); }
+.evidence-dialog img { width:auto; max-width:100%; max-height:65dvh; background:#fff; }
+@media(max-width:680px) {
+  .evidence-grid { grid-template-columns:minmax(0,1fr); }
+  .evidence-preview { padding:12px; }
+  .evidence-portrait { aspect-ratio: 1; }
+}
+
 /* Dialog */
 #project-dialog { padding: 0; border: 1px solid var(--line); color: var(--ink); background: var(--white); overscroll-behavior: contain; width: min(780px, calc(100% - 28px)); max-height: 90dvh; border-radius: 14px; box-shadow: 0 28px 72px rgba(18, 43, 82, .35); }
 @keyframes dialogIn { from { opacity: 0; transform: translateY(10px) scale(.985); } }

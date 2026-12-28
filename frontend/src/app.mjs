@@ -104,6 +104,7 @@ const doors = $$('.doorway');
 const preview = $('.door-preview');
 const room = $('#room');
 const roomList = $('#room-projects');
+const roomEvidence = $('#room-evidence');
 const compact = matchMedia('(max-width: 820px)');
 const doorFor = key => doors.find(link => link.dataset.room === key);
 const roomFromURL = () => doorFor(new URLSearchParams(location.search).get('room'))?.dataset.room;
@@ -196,13 +197,17 @@ function visual(project) {
 function projectPanel(project) {
   const id = escape(project.id);
   const title = escape(project.title[language]);
+  const businessAnalysis = currentRoom === 'ba' && project.gallery?.room === 'ba';
+  const categoryLabel = businessAnalysis ? text('ba') : project.categoryLabel[language];
+  const description = businessAnalysis ? project.gallery.summary[language] : project.description[language];
+  const tags = businessAnalysis ? ['UML', 'Use Case', 'Activity', 'Sequence', 'Class', 'State'] : project.stack;
   return `<article class="project-panel" data-project="${id}"><div class="panel-inner">
     <div class="panel-copy">
-      <div class="panel-meta">${escape(project.categoryLabel[language])}${project.award ? ' · ' + escape(project.award) : ''}</div>
+      <div class="panel-meta">${escape(categoryLabel)}${project.award ? ' · ' + escape(project.award) : ''}</div>
       <h2>${title}</h2>
-      <p class="panel-role">${escape(project.role[language])}</p>
-      <p>${escape(project.description[language])}</p>
-      <div class="stack">${project.stack.map(item => `<span>${escape(item)}</span>`).join('')}</div>
+      ${businessAnalysis ? '' : `<p class="panel-role">${escape(project.role[language])}</p>`}
+      <p>${escape(description)}</p>
+      <div class="stack">${tags.map(item => `<span>${escape(item)}</span>`).join('')}</div>
       <div class="panel-links">
         <button type="button" class="button primary" data-open="${id}">${escape(text('details'))} ${icon('right')}</button>
         ${project.demo ? `<a href="${safeURL(project.demo)}" target="_blank" rel="noopener noreferrer">${escape(text('website'))} ↗</a>` : ''}
@@ -215,22 +220,41 @@ function projectPanel(project) {
   </div></article>`;
 }
 
-function ongoingPanel(key) {
-  const ba = key === 'ba';
+function ongoingAiPanel() {
   return `<article class="project-panel ongoing-panel"><div class="panel-inner">
     <div class="panel-copy">
       <div class="panel-meta">${escape(text('ongoingStatusLabel'))}</div>
-      <h2>${escape(text(ba ? 'baFocus' : 'learningTitle'))}</h2>
-      <p>${escape(text(ba ? 'ongoingBaText' : 'ongoingAiNote'))}</p>
-      <p class="panel-role">${escape(text(ba ? 'baSkills' : 'aiSkills'))}</p>
-      ${ba ? `<button type="button" class="button secondary" data-cert="scrum" aria-haspopup="dialog">${escape(text('certScrumTitle'))} ↗</button>` : ''}
+      <h2>${escape(text('learningTitle'))}</h2>
+      <p>${escape(text('ongoingAiNote'))}</p>
+      <p class="panel-role">${escape(text('aiSkills'))}</p>
     </div>
     <div class="skill-sheet">
-      ${icon(ba ? 'flow' : 'bars')}
-      <h3>${escape(text(key))}</h3>
-      <ul>${skillList(key)}</ul>
+      ${icon('bars')}
+      <h3>${escape(text('ai'))}</h3>
+      <ul>${skillList('ai')}</ul>
     </div>
   </div></article>`;
+}
+
+function renderEvidence(gallery) {
+  if (!gallery) {
+    roomEvidence.replaceChildren();
+    return;
+  }
+  roomEvidence.innerHTML = `<section class="evidence-section" aria-labelledby="evidence-title">
+    <h2 id="evidence-title">${escape(text(gallery.heading))}</h2>
+    <div class="evidence-grid">
+      ${gallery.images.map((image, index) => `<figure class="evidence-figure">
+        <button class="evidence-preview${image.portrait ? ' evidence-portrait' : ''}" type="button" data-evidence-index="${index}"
+          aria-label="${escape(text('viewImage'))} · ${escape(image.group)} · ${escape(image[language])}"
+          aria-haspopup="dialog" aria-controls="project-dialog">
+          <img src="./assets/${encodeURIComponent(image.file)}" alt="" loading="lazy" decoding="async">
+          <span class="evidence-expand" aria-hidden="true">↗</span>
+        </button>
+        <figcaption><strong>${escape(image.group)}</strong><span>${escape(image[language])}</span></figcaption>
+      </figure>`).join('')}
+    </div>
+  </section>`;
 }
 
 function renderRoom() {
@@ -238,11 +262,30 @@ function renderRoom() {
   document.title = text(currentRoom) + ' — ' + text('title');
   $('#room-title').textContent = text(currentRoom);
   $('#room-intro').textContent = text(currentRoom + 'Intro');
-  const panels = filterProjects(projects, currentRoom).map(projectPanel);
-  if (currentRoom === 'ba' || currentRoom === 'ai') panels.push(ongoingPanel(currentRoom));
+  const selected = filterProjects(projects, currentRoom);
+  const panels = selected.map(projectPanel);
+  if (currentRoom === 'ai') panels.push(ongoingAiPanel());
   roomList.innerHTML = panels.join('');
+  renderEvidence(selected.find(project => project.gallery?.room === currentRoom)?.gallery);
   updatePanels();
 }
+
+roomEvidence.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-evidence-index]');
+  if (!trigger) return;
+  const gallery = projects.find(project => project.gallery?.room === currentRoom)?.gallery;
+  const image = gallery?.images[Number(trigger.dataset.evidenceIndex)];
+  if (!image) return;
+  lastDialogTrigger = trigger;
+  const asset = './assets/' + encodeURIComponent(image.file);
+  $('#dialog-content').innerHTML = `<div class="dialog-body evidence-dialog">
+    <h2 id="dialog-title">${escape(image.group)}</h2>
+    <p>${escape(image[language])}</p>
+    <img src="${asset}" alt="${escape(image[language])}">
+    <a class="text-link" href="${asset}" target="_blank" rel="noopener noreferrer">${escape(text('originalImage'))} ↗</a>
+  </div>`;
+  dialog.showModal();
+});
 
 function updatePanels() {
   if (!currentRoom) return;
@@ -387,7 +430,10 @@ function displayRoom(key) {
   room.hidden = !key;
   document.title = text('title');
   if (key) renderRoom();
-  else roomList.replaceChildren();
+  else {
+    roomList.replaceChildren();
+    roomEvidence.replaceChildren();
+  }
   syncHeader();
   scheduleStory();
 }

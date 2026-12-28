@@ -26,7 +26,7 @@ try {
   assert.equal(await page.getAttribute('html', 'lang'), 'vi');
   assert.match(await page.locator('#hero-title').innerText(), /Hoàng Quân/);
   assert.match(await page.locator('.hero-role').innerText(), /Business Data Analyst/);
-  assert.equal(await page.locator('.doorway').count(), 4);
+  assert.deepEqual(await page.locator('.doorway').evaluateAll(doors => doors.map(door => door.dataset.room)), ['data', 'ba', 'web', 'ai']);
   assert.equal(await page.locator('#work').evaluate(el => el.nextElementSibling.id), 'milestones');
   assert.equal(await page.locator('#room').isVisible(), false);
   assert.equal(await page.locator('a[href^="mailto:"]').count(), 1);
@@ -71,7 +71,14 @@ try {
   await page.locator('[data-room=data]').focus();
   await page.keyboard.press('Enter');
   await waitForRoom('data');
-  assert.deepEqual(await ids(), ['superstore', 'area']);
+  assert.deepEqual(await ids(), ['superstore']);
+  assert.equal(await page.locator('.evidence-figure').count(), 7);
+  const evidenceButton = page.locator('[data-evidence-index="2"]');
+  await evidenceButton.click();
+  await page.locator('.evidence-dialog img').evaluate(img => img.decode());
+  assert.match(await page.locator('#dialog-title').innerText(), /SSAS/);
+  await page.keyboard.press('Escape');
+  assert.equal(await evidenceButton.evaluate(el => el === document.activeElement), true);
   await page.locator('[data-lang="en"]').click();
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
   assert.match(await page.locator('#room-title').textContent(), /OLAP & BI/);
@@ -82,14 +89,18 @@ try {
 
   await page.locator('[data-switch=ba]').click();
   await waitForRoom('ba');
-  assert.deepEqual(await ids(), []);
-  assert.match(await page.locator('#room').innerText(), /UML/);
-  await page.locator('#room [data-cert=scrum]').click();
-  assert.match(await page.locator('#dialog-content img').getAttribute('src'), /cert-scrum/);
+  assert.deepEqual(await ids(), ['travel']);
+  assert.match(await page.locator('#room').innerText(), /VietJourney/);
+  assert.equal(await page.locator('.evidence-figure').count(), 5);
+  await page.locator('[data-evidence-index="4"]').click();
+  await page.locator('.evidence-dialog img').evaluate(img => img.decode());
+  assert.match(await page.locator('#dialog-title').innerText(), /State Diagram/);
   await page.keyboard.press('Escape');
   await page.locator('[data-switch=ai]').click();
   await waitForRoom('ai');
   assert.deepEqual(await ids(), ['ganh', 'area', 'travel']);
+  assert.equal(await page.locator('#room-title').innerText(), 'AI Research');
+  assert.equal(await page.locator('.evidence-figure').count(), 0);
   assert.match(await page.locator('#room').innerText(), /medical/i);
   await page.locator('.room-back').click();
   await waitForRoom(null);
@@ -126,6 +137,12 @@ try {
   await page.screenshot({ path: 'test-results/mobile-vi.png', fullPage: true });
 
   const detail = page.locator('#project-dialog');
+  await page.locator('[data-dot=ba]').click();
+  await page.waitForFunction(() => document.querySelector('[data-room=ba]').classList.contains('selected'));
+  await page.locator('[data-room=ba]').click();
+  await waitForRoom('ba');
+  await page.locator('.room-back').click();
+  await waitForRoom(null);
   await page.locator('[data-dot=data]').click();
   await page.waitForFunction(() => document.querySelector('[data-room=data]').classList.contains('selected'));
   await page.locator('[data-room=data]').click();
@@ -173,7 +190,7 @@ try {
     viewports: results,
     assertions: [
       'hero Business Data Analyst, notebook, light switch, door entrance and project detail',
-      'room-specific project sets for web, data, ba (in progress), and ai',
+      'room-specific project sets and zoomable Superstore and VietJourney galleries',
       'hover, keyboard, deep links, history and mobile door return position',
       'achievements timeline before about & certificate dialog focus restore',
       'locale switching and persistence across vi/en',
