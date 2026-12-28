@@ -54,6 +54,21 @@ try {
   const ids = () => page.locator('[data-project]').evaluateAll(nodes => nodes.map(el => el.dataset.project));
   const webDoor = page.locator('.doorway[data-room=web]');
   await page.locator('.hero-buttons [href="#work"]').click();
+  for (const width of [821, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const key of ['data', 'ba', 'web', 'ai']) {
+      const door = page.locator(`[data-room="${key}"]`);
+      await door.hover();
+      const [doorBounds, previewBounds] = await Promise.all([
+        door.boundingBox(), page.locator('.door-preview').boundingBox(),
+      ]);
+      const gap = Math.max(
+        previewBounds.x - doorBounds.x - doorBounds.width,
+        doorBounds.x - previewBounds.x - previewBounds.width,
+      );
+      assert.ok(gap >= 12, `Door preview overlaps ${key} at ${width}px (gap ${gap})`);
+    }
+  }
   await webDoor.hover();
   await page.locator('.door-stage.previewing').waitFor();
   assert.equal(await page.locator('.door-preview h3').innerText(), 'Web Application');
@@ -72,11 +87,12 @@ try {
   await page.keyboard.press('Enter');
   await waitForRoom('data');
   assert.deepEqual(await ids(), ['superstore']);
-  assert.equal(await page.locator('.evidence-figure').count(), 7);
-  const evidenceButton = page.locator('[data-evidence-index="2"]');
+  assert.equal(await page.locator('.evidence-figure').count(), 9);
+  assert.match(await page.locator('[data-project=superstore] .screen img').getAttribute('src'), /report-bq07-powerbi/);
+  const evidenceButton = page.locator('[data-evidence-index="4"]');
   await evidenceButton.click();
   await page.locator('.evidence-dialog img').evaluate(img => img.decode());
-  assert.match(await page.locator('#dialog-title').innerText(), /SSAS/);
+  assert.match(await page.locator('#dialog-title').innerText(), /Excel PivotTable/);
   await page.keyboard.press('Escape');
   assert.equal(await evidenceButton.evaluate(el => el === document.activeElement), true);
   await page.locator('[data-lang="en"]').click();

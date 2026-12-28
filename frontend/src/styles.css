@@ -209,7 +209,7 @@ h2, .story-timeline h3 { font-family:var(--sans); font-weight:700; letter-spacin
   box-shadow:0 0 0 1px var(--line),inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--line),inset 0 0 0 9px var(--surface),inset 0 0 0 10px var(--line),3px -1px 16px var(--shadow),9px 1px 20px var(--shadow);
   perspective:850px;
   perspective-origin:50% 28%;
-  transition:opacity .38s, box-shadow .5s;
+  transition:filter .24s, box-shadow .5s;
 }
 .doorway[data-room=data] { --wood:#466c9f; }
 .doorway[data-room=ba] { --wood:#507b8c; }
@@ -271,16 +271,17 @@ h2, .story-timeline h3 { font-family:var(--sans); font-weight:700; letter-spacin
 .door-preview {
   position:absolute;
   z-index:2;
-  width:44%;
-  left:35%;
+  inset-inline:auto 52.5%;
+  width:min(47.5%, 32rem);
   top:50%;
   translate:0 -45%;
   pointer-events:none;
   opacity:0;
   transition:opacity .22s,translate .4s var(--ease);
 }
-.door-stage[data-preview=data] .door-preview { left:58%; }
-.door-stage[data-preview=ba] .door-preview { left:8%; }
+.door-stage:has(.doorway.selected:nth-child(-n+2)) .door-preview {
+  inset-inline:52.5% auto;
+}
 .door-preview h3 { font-size:clamp(1.55rem,2.65vw,2.45rem); letter-spacing:-.05em; }
 .door-preview p,.panel-meta {
   margin:10px 0 16px;
@@ -305,8 +306,8 @@ h2, .story-timeline h3 { font-family:var(--sans); font-weight:700; letter-spacin
 }
 .door-dots { display:none; }
 @media(min-width:821px) {
-  .previewing .doorway { opacity:.045; }
-  .previewing .doorway.selected, .previewing .doorway.selected::after { opacity:1; }
+  .previewing .doorway:not(.selected) { filter:opacity(.045); }
+  .previewing .doorway.selected::after { opacity:1; }
   .previewing .selected .door-leaf { transform:rotateY(11deg); }
   .previewing .selected .enter-tip { opacity:1; translate:-50% 0; }
   .previewing .door-preview { opacity:1; translate:0 -50%; transition-delay:.13s; }
