@@ -20,7 +20,10 @@ try {
   await page.goto(new URL('/?lang=vi', site).href);
   await page.locator('[data-lang=vi]:enabled').waitFor();
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => Promise.all([...document.images].filter(img => img.offsetParent !== null).map(img => img.complete ? Promise.resolve() : Promise.race([new Promise(r => { img.onload = r; img.onerror = r; }), new Promise(r => setTimeout(r, 1500))]))));
+  await page.evaluate(() => Promise.race([
+    Promise.allSettled([...document.images].filter(img => img.loading !== 'lazy').map(img => img.decode())),
+    new Promise(resolve => setTimeout(resolve, 1500)),
+  ]));
   await page.waitForTimeout(600);
 
   assert.equal(await page.getAttribute('html', 'lang'), 'vi');
@@ -192,6 +195,13 @@ try {
   await lastMilestone.evaluate(item => item.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.waitForFunction(() => document.querySelector('.story-year').textContent === '2024');
   assert.equal(await lastMilestone.getAttribute('aria-current'), 'step');
+
+  const ielts = page.locator('.certificate-grid .cert-score-card');
+  assert.equal(await ielts.locator('h3').innerText(), 'IELTS');
+  assert.equal(await ielts.locator('.status-badge').innerText(), '5.5');
+  assert.equal(await ielts.locator('.score-value').innerText(), '5.5');
+  assert.equal(await ielts.locator('button').count(), 0);
+  assert.equal(await page.locator('.presence').evaluate(el => getComputedStyle(el).animationName), 'none');
 
   for (const [certificate, filename] of [['aisc26', 'cert-aisc26.png'], ['tiktok', 'cert-tiktok.jpg'], ['area303', 'cert-area303.jpg'], ['swin', 'cert-swin-2026.png']]) {
     const trigger = page.locator(`.story-timeline [data-cert="${certificate}"]`);

@@ -651,13 +651,16 @@ if ('IntersectionObserver' in window && !reducedMotion.matches) {
       if (!entry.isIntersecting) continue;
       observer.unobserve(entry.target);
       if (travelling || reducedMotion.matches) continue;
+      const delay = entry.target.matches('.doorway, .cert-card, .skill-group')
+        ? [...entry.target.parentElement.children].indexOf(entry.target) % 4 * 65
+        : 0;
       entry.target.animate([
-        { opacity: 0, transform: 'translateY(40px)' },
+        { opacity: 0, transform: 'translateY(32px)' },
         { opacity: 1, transform: 'translateY(0)' },
-      ], { duration: 690, delay: (entry.target.matches('.doorway, .cert-card') ? [...entry.target.parentElement.children].indexOf(entry.target) % 4 * 70 : 0), fill: 'backwards', easing: 'cubic-bezier(.22,.82,.28,1)' });
+      ], { duration: 640, delay, fill: 'backwards', easing: 'cubic-bezier(.22,.82,.28,1)' });
     }
-  }, { threshold: 0.12 });
-  $$('.gallery-heading, .doorway, .cert-card, .skill-group, .about-copy, .contact-grid > *').forEach(el => observer.observe(el));
+  }, { threshold: 0.1 });
+  $$('.hero-footer, .gallery-heading, .doorway, .story-timeline li, .story-award, .certifications > .eyebrow, .cert-card, .skill-group, .about-copy, .learning, .contact-grid > *').forEach(el => observer.observe(el));
 }
 
 try {
