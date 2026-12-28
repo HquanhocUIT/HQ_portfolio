@@ -489,7 +489,7 @@ html.travelling { overflow:hidden; }
 
 .certifications { padding-top: 28px; border-top: 1px solid var(--line); }
 .certificate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
-.certificate, .cert-planned { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr); align-items: start; gap: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); padding: 14px; transition: border-color .22s, box-shadow .22s var(--ease), transform .22s var(--ease); }
+.certificate, .cert-score { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr); align-items: start; gap: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); padding: 14px; transition: border-color .22s, box-shadow .22s var(--ease), transform .22s var(--ease); }
 .cert-card { position: relative; }
 .cert-card:hover { border-color: var(--accent-light); transform: translateY(-2px); box-shadow: 0 14px 28px -20px rgba(18, 43, 82, .22); }
 .cert-thumb { width: 100%; aspect-ratio: 1.45; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); }
@@ -498,9 +498,8 @@ html.travelling { overflow:hidden; }
 .certificate-heading { display: grid; gap: 6px; }
 .certificate-heading h3 { font-size: .92rem; line-height: 1.35; color: var(--navy); }
 .status-badge { width: fit-content; font-size: .72rem; font-weight: 600; color: var(--navy); background: var(--accent-soft); padding: 2px 8px; border-radius: 4px; }
-.status-badge.neutral { background: var(--surface); color: var(--muted); }
-.certificate p, .cert-planned p { margin-top: 6px; color: var(--muted); font-size: .82rem; line-height: 1.6; }
-.cert-planned { grid-template-columns: auto minmax(0, 1fr); margin-top: 16px; }
+.certificate p { margin-top: 6px; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+.cert-score { grid-template-columns: auto minmax(0, 1fr); margin-top: 16px; }
 .certificate-icon { font: 500 1.4rem/1 var(--serif); padding: 8px 10px; color: var(--navy); background: var(--accent-pale); border-radius: 8px; }
 
 /* About Section (Editorial White/Ice with Navy & Light Blue) */
@@ -544,7 +543,7 @@ html.travelling { overflow:hidden; }
 .certificate:hover,.certificate:focus-within { rotate:0deg; transform:translateY(-6px); box-shadow:0 14px 38px var(--shadow); }
 .cert-thumb { border:none; padding:0; background:var(--wash); border-radius:0; }
 .cert-body { padding:4px 6px 0; }
-.cert-planned { margin-top:32px; background:transparent; border:none; }
+.cert-score { margin-top:32px; background:transparent; border:none; }
 .skill-symbol { width:42px; height:42px; color:var(--blue); background:var(--accent-soft); border-radius:50%; }
 .skill-symbol svg { width:23px; height:23px; }
 .skill-group { gap:18px; padding:25px 0; }

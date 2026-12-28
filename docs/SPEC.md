@@ -8,7 +8,7 @@ Present Nguyễn Phan Hoàng Quân, UIT Information Systems student (2024–2028
 - Original hero with HQ monogram until a portrait is supplied. Real project screenshots from the user's local repositories.
 - Five detailed projects: Battery Shop, Superstore BI, Gánh Mưu Sinh, AREA-303/Cellaxnet, Vietnam Travel Risk AI. Filter by discipline; native accessible project dialogs.
 - Awards: Top 3 Area303; Top 20 HIST. No invented dates, organizers or award images.
-- Certificates: IELTS Upcoming; Scrum/Agile obtained per user, exact title/issuer/date/image pending. No invented score or accreditation.
+- Certificates: IELTS 5.5 (user-provided); Scrum/Agile obtained per user, exact title/issuer/date/image pending. No invented score or accreditation.
 - Education, evidence-based skills, ongoing UML/medical-imaging work and provided contact links. No invented employment, metrics or job title.
 - Responsive at 320/390/768/1024/1440px; keyboard navigation, reduced-motion, meaningful alt text, local fonts. No fake form or unavailable CV download.
 

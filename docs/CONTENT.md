@@ -13,7 +13,7 @@ Identity, contact, education and ownership follow the user's confirmations in th
 | AREA-303 | User confirms Top 3; Cellaxnet README identifies AREA-303; HquanhocUIT commits support frontend, localization, themes, API/model integration |
 | Vietnam Travel Risk AI | User-provided repo and confirmation of sign-in/authentication design, UI, and model input preparation. Do not attribute the full travel AI pipeline to Quân |
 | Ongoing work | User reports five UML diagram types and a team medical image processing project. No completion or performance claim |
-| IELTS | Upcoming. No score or scheduled date supplied |
+| IELTS | 5.5, provided by the user |
 | Scrum/Agile | User confirms a certificate. Exact title, issuer, date and image pending |
 
 ## Individual AREA-303 contribution evidence
