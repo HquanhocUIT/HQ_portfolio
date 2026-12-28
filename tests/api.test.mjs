@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createApp } from '../backend/src/app.mjs';
+import { copy, projects } from '../backend/src/content.mjs';
 
 const portfolio = { copy: { vi: {}, en: {} }, projects: [{ id: 'battery' }] };
 const app = createApp({ portfolio, loadAsset: async path => path === '/index.html' ? { body: '<h1>Portfolio</h1>', type: 'text/html' } : null });
@@ -28,4 +30,31 @@ test('responses set basic browser protections without allowing cross-origin API 
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(response.headers.get('access-control-allow-origin'), null);
   assert.match(response.headers.get('content-security-policy'), /default-src 'self'/);
+});
+
+test('SEO serves preferred URLs and project summaries in the original HTML', async () => {
+  const template = await readFile(new URL('../frontend/index.html', import.meta.url), 'utf8');
+  const site = createApp({
+    portfolio: { copy, projects },
+    loadAsset: async path => path === '/index.html' ? { type: 'text/html', body: template } : null,
+  });
+  const origin = 'https://nguyenphanhoangquan.id.vn';
+  const response = path => site(new Request('https://preview.test' + path));
+  const body = async path => (await response(path)).text();
+
+  assert.ok((await body('/?lang=en')).includes(`rel="canonical" href="${origin}/"`));
+  const room = await body('/?room=data&lang=en&ref=example');
+  assert.ok(room.includes(`rel="canonical" href="${origin}/?room=data"`));
+  assert.match(room, /<h1 id="room-title" tabindex="-1">OLAP &amp; BI<\/h1>/);
+  assert.match(room, /<h2>Superstore Retail Analytics<\/h2>/);
+  assert.match(await body('/?room=ai'), /name="robots" content="noindex, follow"/);
+
+  const sitemap = await response('/sitemap.xml');
+  assert.match(sitemap.headers.get('Content-Type'), /^application\/xml/);
+  const listing = await sitemap.text();
+  for (const path of ['/', '/?room=data', '/?room=ba', '/?room=web']) {
+    assert.ok(listing.includes(`<loc>${origin}${path}</loc>`));
+  }
+  assert.doesNotMatch(listing, /room=ai/);
+  assert.ok((await body('/robots.txt')).includes(`Sitemap: ${origin}/sitemap.xml`));
 });

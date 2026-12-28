@@ -393,6 +393,9 @@ html.travelling { overflow:hidden; }
 }
 .panel-inner::after { content:''; pointer-events:none; position:absolute; inset:0; background:#0c1b38; opacity:calc(var(--overlap) * .32); }
 .panel-copy { min-width:0; display:grid; justify-items:start; gap:15px; }
+.room-summary { padding:22px 0; border-block-start:1px solid var(--line); }
+.room-summary h2 { font-size:clamp(1.35rem,3vw,2.15rem); }
+.room-summary p { color:var(--muted); margin-top:.6rem; max-width:68ch; }
 .panel-meta { margin:0; }
 .panel-meta a { text-decoration:underline; text-underline-offset:3px; }
 .panel-copy h2 { font-size:clamp(2.1rem,3.15vw,3.25rem); line-height:1.08; font-weight:600; }

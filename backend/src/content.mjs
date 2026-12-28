@@ -2,8 +2,8 @@ export const copy = {
   vi: {
     themeSwitch: 'Kéo dây để đổi chế độ sáng tối', flip: 'Lật trang', tools: 'Công cụ phân tích', interests: 'Lĩnh vực quan tâm',
     doors: 'Chọn một cánh cửa.', home: 'Trang chủ',
-    title: 'Nguyễn Phan Hoàng Quân — Portfolio',
-    meta: 'Nguyễn Phan Hoàng Quân, sinh viên Hệ thống Thông tin tại UIT, đang tìm cơ hội ở vị trí Business Data Analyst. Portfolio về phân tích dữ liệu kinh doanh và BI.',
+    title: 'Nguyễn Phan Hoàng Quân | Business Data Analyst Portfolio',
+    meta: 'Portfolio của Nguyễn Phan Hoàng Quân, sinh viên Hệ thống Thông tin tại UIT, đang tìm cơ hội Business Data Analyst. Tìm hiểu các dự án phân tích dữ liệu, BI và thiết kế hệ thống.',
     skip: 'Đến nội dung chính', navWork: 'Dự án', navAbout: 'Giới thiệu', navMilestones: 'Thành tích', navContact: 'Liên hệ',
     menu: 'Mở hoặc đóng điều hướng', language: 'Ngôn ngữ',
     eyebrow: 'SINH VIÊN HỆ THỐNG THÔNG TIN',
@@ -75,8 +75,8 @@ export const copy = {
   en: {
     themeSwitch: 'Pull the cord to switch theme', flip: 'Turn the page', tools: 'Analysis tools', interests: 'Areas of interest',
     doors: 'Pick a door.', home: 'Home',
-    title: 'Nguyễn Phan Hoàng Quân — Portfolio',
-    meta: 'Nguyễn Phan Hoàng Quân is an Information Systems student at UIT seeking a Business Data Analyst role. Explore business analytics and BI projects.',
+    title: 'Nguyễn Phan Hoàng Quân | Business Data Analyst Portfolio',
+    meta: 'Portfolio of Nguyễn Phan Hoàng Quân, a UIT Information Systems student seeking a Business Data Analyst role. Explore data analytics, BI, and systems design projects.',
     skip: 'Skip to main content', navWork: 'Work', navAbout: 'About', navMilestones: 'Achievements', navContact: 'Contact',
     menu: 'Open or close navigation', language: 'Language',
     eyebrow: 'INFORMATION SYSTEMS STUDENT',
