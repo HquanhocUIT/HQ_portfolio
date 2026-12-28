@@ -50,6 +50,7 @@ export const copy = {
     certScrumBadge: 'Axon Active',
     certScrumText: 'Chứng nhận hoàn thành khóa học từ Axon Active Vietnam: Agile Mindset, Scrum Events, Artifacts và AI Workflows.',
     certAreaTitle: 'Area 303: The Buffalo Playground 2026',
+    areaAwardPost: 'Bài đăng Top 3 trên Facebook',
     certAreaBadge: 'Giải Ba · Ngưu Tướng',
     certAreaText: 'Chứng nhận Thành tích do BA3 và SIHUB trao tặng — Đội Pizza Seekers (05/09/2026).',
     certAiscTitle: 'AiSC ’26 — Cuộc thi Học thuật Khoa HTTT',
@@ -122,6 +123,7 @@ export const copy = {
     certScrumBadge: 'Axon Active',
     certScrumText: 'Certificate of completion from Axon Active Vietnam covering Agile Mindset, Scrum Events, Artifacts, and AI Workflows.',
     certAreaTitle: 'Area 303: The Buffalo Playground 2026',
+    areaAwardPost: 'Top 3 post on Facebook',
     certAreaBadge: '3rd Place · Ngưu Tướng',
     certAreaText: 'Certificate of Achievement awarded by BA3 and SIHUB — Team Pizza Seekers (Sep 5, 2026).',
     certAiscTitle: 'AiSC ’26 — Advanced Information Systems Contest',
@@ -214,6 +216,7 @@ export const projects = [
   },
   {
     id: 'area', categories: ['web'], image: 'cellaxnet.jpg', imageKey: 'imageCellaxnet', award: 'Top 3 · Area303',
+    awardUrl: 'https://www.facebook.com/share/p/19Mbo6h7ux/',
     title: { vi: 'Cellaxnet', en: 'Cellaxnet' },
     categoryLabel: { vi: 'PHÂN TÍCH THƯƠNG MẠI ĐIỆN TỬ', en: 'E-COMMERCE ANALYTICS' },
     description: { vi: 'Nền tảng hỗ trợ người bán phân tích đánh giá, theo dõi hành trình mua sắm, phân nhóm khách hàng và nhận diện rủi ro để ưu tiên chăm sóc.', en: 'An e-commerce platform that helps sellers analyze reviews, track shopping journeys, segment customers, and identify which customers may need follow-up.' },

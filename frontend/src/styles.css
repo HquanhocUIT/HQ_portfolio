@@ -394,6 +394,7 @@ html.travelling { overflow:hidden; }
 .panel-inner::after { content:''; pointer-events:none; position:absolute; inset:0; background:#0c1b38; opacity:calc(var(--overlap) * .32); }
 .panel-copy { min-width:0; display:grid; justify-items:start; gap:15px; }
 .panel-meta { margin:0; }
+.panel-meta a { text-decoration:underline; text-underline-offset:3px; }
 .panel-copy h2 { font-size:clamp(2.1rem,3.15vw,3.25rem); line-height:1.08; font-weight:600; }
 .panel-copy p { font-size:clamp(.88rem,1.06vw,1rem); line-height:1.66; color:var(--muted); }
 .panel-copy .panel-role { color:var(--navy); font-size:.89rem; margin-top:-6px; }
@@ -479,6 +480,7 @@ html.travelling { overflow:hidden; }
 .achievement-result { color: var(--accent); font: 600 clamp(.92rem, 1.35vw, 1.12rem)/1.4 var(--sans); letter-spacing: 0; }
 .story-timeline p { font-size: .9rem; }
 .story-award { margin-block: 24px 42px; }
+.story-links { display:flex; flex-wrap:wrap; gap:0 18px; }
 .story-award .text-link { flex-wrap: wrap; }
 .story-award .text-link span:first-child { padding: 3px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--navy); }
 

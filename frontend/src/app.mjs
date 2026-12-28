@@ -202,9 +202,12 @@ function projectPanel(project) {
   const categoryLabel = businessAnalysis ? text('ba') : project.categoryLabel[language];
   const description = businessAnalysis ? project.gallery.summary[language] : project.description[language];
   const tags = businessAnalysis ? ['UML', 'Use Case', 'Activity', 'Sequence', 'Class', 'State'] : project.stack;
+  const award = project.awardUrl
+    ? `<a href="${safeURL(project.awardUrl)}" target="_blank" rel="noopener noreferrer">${escape(project.award)} <span aria-hidden="true">↗</span></a>`
+    : escape(project.award ?? '');
   return `<article class="project-panel" data-project="${id}"><div class="panel-inner">
     <div class="panel-copy">
-      <div class="panel-meta">${escape(categoryLabel)}${project.award ? ' · ' + escape(project.award) : ''}</div>
+      <div class="panel-meta">${escape(categoryLabel)}${award ? ' · ' + award : ''}</div>
       <h2>${title}</h2>
       ${businessAnalysis ? '' : `<p class="panel-role">${escape(project.role[language])}</p>`}
       <p>${escape(description)}</p>
