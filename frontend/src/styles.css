@@ -290,8 +290,8 @@ h2, .story-timeline h3 { font-family:var(--sans); font-weight:700; letter-spacin
   letter-spacing:.09em;
   color:var(--blue);
 }
-.door-preview ul, .skill-sheet ul { display:grid; gap:10px; list-style:none; margin:0; padding:0; }
-.door-preview li,.skill-sheet li { display:flex; align-items:baseline; gap:10px; font-size:clamp(.8rem,1.1vw,1.03rem); line-height:1.5; }
+.door-preview ul { display:grid; gap:10px; list-style:none; margin:0; padding:0; }
+.door-preview li { display:flex; align-items:baseline; gap:10px; font-size:clamp(.8rem,1.1vw,1.03rem); line-height:1.5; }
 .door-preview li::before, .skill-sheet li::before {
   content:'✓';
   text-align:center;
@@ -357,6 +357,19 @@ html.travelling { overflow:hidden; }
   color:var(--ink);
 }
 #room-intro { margin-top:20px; max-width:58ch; color:var(--muted); font-size:clamp(.96rem,1.2vw,1.11rem); }
+#room-intro.room-status, .door-preview p.room-status {
+  display:inline-block;
+  margin-top:16px;
+  padding:6px 14px;
+  border:1px solid var(--edge);
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--ink);
+  font-size:.85rem;
+  font-weight:600;
+  letter-spacing:normal;
+  text-transform:none;
+}
 .project-panel {
   --overlap:0;
   position:relative;
@@ -389,8 +402,7 @@ html.travelling { overflow:hidden; }
 .panel-links { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; padding-top:8px; }
 .panel-links a { font-size:.8rem; font-weight:500; padding:10px 0; }
 .panel-links a:hover { color:var(--blue); text-decoration:underline; text-underline-offset:4px; }
-.panel-links .button, .ongoing-panel .button { font-size:.82rem; padding:10px 17px; min-height:44px; }
-.ongoing-panel .button { text-align:left; }
+.panel-links .button { font-size:.82rem; padding:10px 17px; min-height:44px; }
 .monitor { display:block; width:100%; background:none; border:0; padding:0; perspective:1200px; }
 .screen {
   display:block;
@@ -415,12 +427,9 @@ html.travelling { overflow:hidden; }
 }
 .stand::after { content:''; position:absolute; bottom:12%; left:6%; width:88%; height:10%; border-radius:50% 50% 4px 4px; background:linear-gradient(#ebf1fa,#9da5b1); box-shadow:0 2px 3px #0d233340; }
 .project-panel:nth-child(even) .panel-inner { grid-template-columns:1.12fr .88fr; }
-.project-panel:nth-child(even) .monitor,.project-panel:nth-child(even) .skill-sheet { order:-1; }
+.project-panel:nth-child(even) .monitor { order:-1; }
 .project-panel:nth-child(even) .screen { transform:rotateY(9deg) rotateX(3deg); }
 .project-panel .monitor:is(:focus-visible,:hover) .screen { transform:rotateY(0) scale(1.025); }
-.skill-sheet { background:var(--wash); padding:clamp(18px,4vw,54px); border:1px solid var(--edge); display:grid; gap:18px; }
-.skill-sheet svg { width:46px; color:var(--blue); }
-.skill-sheet h3 { font-size:clamp(1.4rem,2.2vw,2rem); letter-spacing:-.045em; }
 .in-room .footer { padding-bottom:86px; }
 /* VietJourney clean card graphic */
 .travel-visual { display: grid; place-items: center; align-content: center; gap: 10px; background: var(--navy); color: var(--white); }

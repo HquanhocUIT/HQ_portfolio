@@ -114,10 +114,14 @@ try {
   await page.keyboard.press('Escape');
   await page.locator('[data-switch=ai]').click();
   await waitForRoom('ai');
-  assert.deepEqual(await ids(), ['ganh', 'area', 'travel']);
+  assert.deepEqual(await ids(), []);
   assert.equal(await page.locator('#room-title').innerText(), 'AI Research');
   assert.equal(await page.locator('.evidence-figure').count(), 0);
-  assert.match(await page.locator('#room').innerText(), /medical/i);
+  assert.equal(await page.locator('#room-intro').innerText(), 'Ongoing');
+  assert.equal(await page.locator('.project-panel').count(), 0);
+  await page.locator('[data-lang=vi]').click();
+  assert.equal(await page.locator('#room-intro').innerText(), 'Đang thực hiện');
+  await page.locator('[data-lang=en]').click();
   await page.locator('.room-back').click();
   await waitForRoom(null);
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
@@ -206,7 +210,7 @@ try {
     viewports: results,
     assertions: [
       'hero Business Data Analyst, notebook, light switch, door entrance and project detail',
-      'room-specific project sets and zoomable Superstore and VietJourney galleries',
+      'room-specific projects, AI Research status and zoomable BI and UML galleries',
       'hover, keyboard, deep links, history and mobile door return position',
       'achievements timeline before about & certificate dialog focus restore',
       'locale switching and persistence across vi/en',

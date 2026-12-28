@@ -133,9 +133,10 @@ function previewDoor(door) {
   });
   const key = door.dataset.room;
   stage.dataset.preview = key;
-  preview.innerHTML = `<h3>${escape(text(key))}</h3>
-    <p>${escape(text(key + 'Focus'))}</p>
-    <ul id="preview-skills">${skillList(key)}</ul>`;
+  const description = key === 'ai'
+    ? `<p id="preview-skills" class="room-status">${escape(text('ongoingStatusLabel'))}</p>`
+    : `<p>${escape(text(key + 'Focus'))}</p><ul id="preview-skills">${skillList(key)}</ul>`;
+  preview.innerHTML = `<h3>${escape(text(key))}</h3>${description}`;
   for (const dot of $$('.door-dots button')) {
     dot.setAttribute('aria-pressed', String(dot.dataset.dot === key));
   }
@@ -220,22 +221,6 @@ function projectPanel(project) {
   </div></article>`;
 }
 
-function ongoingAiPanel() {
-  return `<article class="project-panel ongoing-panel"><div class="panel-inner">
-    <div class="panel-copy">
-      <div class="panel-meta">${escape(text('ongoingStatusLabel'))}</div>
-      <h2>${escape(text('learningTitle'))}</h2>
-      <p>${escape(text('ongoingAiNote'))}</p>
-      <p class="panel-role">${escape(text('aiSkills'))}</p>
-    </div>
-    <div class="skill-sheet">
-      ${icon('bars')}
-      <h3>${escape(text('ai'))}</h3>
-      <ul>${skillList('ai')}</ul>
-    </div>
-  </div></article>`;
-}
-
 function renderEvidence(gallery) {
   if (!gallery) {
     roomEvidence.replaceChildren();
@@ -261,10 +246,12 @@ function renderRoom() {
   if (!currentRoom) return;
   document.title = text(currentRoom) + ' — ' + text('title');
   $('#room-title').textContent = text(currentRoom);
-  $('#room-intro').textContent = text(currentRoom + 'Intro');
+  const intro = $('#room-intro');
+  const inProgress = currentRoom === 'ai';
+  intro.textContent = text(inProgress ? 'ongoingStatusLabel' : currentRoom + 'Intro');
+  intro.classList.toggle('room-status', inProgress);
   const selected = filterProjects(projects, currentRoom);
   const panels = selected.map(projectPanel);
-  if (currentRoom === 'ai') panels.push(ongoingAiPanel());
   roomList.innerHTML = panels.join('');
   renderEvidence(selected.find(project => project.gallery?.room === currentRoom)?.gallery);
   updatePanels();

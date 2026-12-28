@@ -27,7 +27,7 @@ test('discipline filters retain the relevant projects and an all-projects reset'
   assert.equal(filterProjects(projects, 'all').length, 5);
   assert.ok(filterProjects(projects, 'data').some(project => project.id === 'superstore'));
   assert.ok(filterProjects(projects, 'web').some(project => project.id === 'battery'));
-  assert.ok(filterProjects(projects, 'ai').some(project => project.id === 'travel'));
+  assert.deepEqual(filterProjects(projects, 'ai'), []);
   assert.deepEqual(filterProjects(projects, 'invalid'), []);
 });
 
