@@ -352,6 +352,7 @@ function showProject(id, trigger = null) {
 }
 
 const certs = {
+  oneaquahealth: { image: 'cert-oneaquahealth-2026.webp', titleKey: 'certAquaTitle', badgeKey: 'certAquaBadge', textKey: 'certAquaText' },
   scrum: { image: 'cert-scrum.jpg', titleKey: 'certScrumTitle', badgeKey: 'certScrumBadge', textKey: 'certScrumText' },
   area303: { image: 'cert-area303.jpg', titleKey: 'certAreaTitle', badgeKey: 'certAreaBadge', textKey: 'certAreaText' },
   aisc26: { image: 'cert-aisc26.png', titleKey: 'certAiscTitle', badgeKey: 'certAiscBadge', textKey: 'certAiscText' },

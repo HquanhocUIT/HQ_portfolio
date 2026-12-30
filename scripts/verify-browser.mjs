@@ -213,6 +213,15 @@ try {
     assert.equal(await trigger.evaluate(el => el === document.activeElement), true);
   }
 
+  const aqua = page.locator('[data-cert="oneaquahealth"]');
+  await aqua.click();
+  assert.equal(await detail.locator('#dialog-title').innerText(), 'OneAquaHealth IEEE Global Hackathon 2026');
+  assert.match(await detail.locator('.dialog-description').innerText(), /AquaPass/);
+  assert.equal(await detail.locator('img').getAttribute('src'), './assets/cert-oneaquahealth-2026.webp');
+  await detail.locator('img').evaluate(image => image.decode());
+  await page.keyboard.press('Escape');
+  assert.equal(await aqua.evaluate(el => el === document.activeElement), true);
+
   assert.deepEqual(errors, []);
   assert.deepEqual(broken, []);
   const report = {
